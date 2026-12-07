@@ -245,7 +245,7 @@ function renderPaginasSo(){ const painelHTML=null; const ativo=document.activeEl
 $('#btAddCapa').onclick=()=>{ state.paginas.push({id:uid(),tipo:'capa',capa:null,faixas:[]}); sel={p:state.paginas.length-1,f:null,x:null}; mudou(); };
 $('#btAddModelo').onclick=()=>{
   if(!modelos.paginas.length) return aviso('Nenhuma página pronta na biblioteca ainda');
-  const g=$('#galeria'); g.dataset.modo='pagina'; g.querySelector('h3').textContent='Escolha uma página pronta'; g.querySelector('.grade-modelos').innerHTML = `<button class="cartao-modelo cartao-subir"><div class="sem-previa subir-previa">⬆<br>Subir página nova</div><span>Enviar imagem de uma página</span></button>` +
+  const g=$('#galeria'); g.dataset.modo='pagina'; g.querySelector('h3').textContent='Escolha uma página pronta'; g.querySelector('.grade-modelos').innerHTML = `<button class="cartao-modelo cartao-subir"><div class="sem-previa subir-previa">⬆<br>Subir páginas novas</div><span>Enviar uma ou várias imagens</span></button>` +
     minhasPaginas.map(m=>`<button class="cartao-modelo cartao-minha" data-minha="${m.id}"><img src="${m.previa}"><span>${esc(m.nome)} <small>(enviada)</small></span><i class="apagar-minha" data-apagar="${m.id}" title="Remover da galeria">✕</i></button>`).join('') +
     modelos.paginas.map((m,i)=>`<button class="cartao-modelo" data-m="${i}">
     ${m.previa?`<img src="modelos/${m.previa}" loading="lazy">`:'<div class="sem-previa">sem prévia</div>'}<span>${esc(m.nome)}</span></button>`).join('');
@@ -358,14 +358,14 @@ async function hashPixels(img){
   const cab=new TextEncoder().encode(`${c.width}x${c.height}:`); const tudo=new Uint8Array(cab.length+px.length); tudo.set(cab); tudo.set(px,cab.length);
   const h=await crypto.subtle.digest('SHA-256',tudo); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
-async function subirPaginaNova(file){
+async function subirPaginaNova(file, lote=false){
   aviso('Analisando a página…');
   const img=await carregarImg(await lerArquivo(file));
   const hash=await hashPixels(img);
   const hArq=[...new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('');
   const mesma=p=>p.hash===hash || p.hashArquivo===hArq;
   const igual = minhasPaginas.find(mesma) || modelos.paginas.find(mesma);
-  if(igual && !confirm(`Essa página é idêntica a "${igual.nome}", que já está na galeria.\n\nQuer subir mesmo assim?`)){ aviso('Envio cancelado'); return; }
+  if(igual && !confirm(`Essa página é idêntica a "${igual.nome}", que já está na galeria.\n\nQuer subir mesmo assim?`)){ if(!lote) aviso('Envio cancelado'); return false; }
   const cv=document.createElement('canvas'); cv.width=794; cv.height=1123; const ctx=cv.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(img,0,0,794,1123);
   const rects=detectarCards(ctx);
@@ -379,8 +379,8 @@ async function subirPaginaNova(file){
   const nome=file.name.replace(/\.[^.]+$/,'');
   const pag={id:uid(), nome, fundo, previa:fundo, faixas, hash, hashArquivo:hArq};
   await DB.salvar(pag); minhasPaginas.push(pag);
-  aviso(rects.length? `${rects.length} cards encontrados em "${nome}"` : 'Nenhum card branco encontrado: a página entra só com o fundo');
-  usarPaginaEnviada(pag);
+  if(!lote) aviso(rects.length? `${rects.length} cards encontrados em "${nome}"` : 'Nenhum card branco encontrado: a página entra só com o fundo');
+  usarPaginaEnviada(pag); return true;
 }
 function usarPaginaEnviada(m){
   const fx=m.faixas.map(d=>{ const f=novaFaixa(d.fornecedor); Object.assign(f,{corBalao:d.corBalao, rect:[...d.rect], tira:d.tira, fundoFaixa:d.faixaImg, alturaFaixa:d.alturaFaixa, cardRel:d.cardRel});
@@ -527,8 +527,15 @@ $('#inFaixaNova').addEventListener('change', async e=>{
   }; img.src=url; e.target.value='';
 });
 
-$('#inPaginaNova').addEventListener('change', async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; $('#galeria').classList.remove('on');
-  try{ await subirPaginaNova(f); }catch(err){ console.error(err); aviso('Não consegui ler essa imagem'); } });
+$('#inPaginaNova').addEventListener('change', async e=>{
+  const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,'pt',{numeric:true})); e.target.value=''; if(!fs.length) return; $('#galeria').classList.remove('on');
+  let ok=0, erros=[];
+  for(const [i,f] of fs.entries()){
+    if(fs.length>1) aviso(`Subindo página ${i+1} de ${fs.length}…`);
+    try{ if(await subirPaginaNova(f, fs.length>1)) ok++; }catch(err){ console.error(err); erros.push(f.name); }
+  }
+  if(fs.length>1) aviso(`${ok} de ${fs.length} páginas adicionadas` + (erros.length?` · não consegui ler: ${erros.join(', ')}`:''));
+});
 
 registrar();
 render();
