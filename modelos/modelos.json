@@ -1,0 +1,9 @@
+{
+  "faixas": [
+    {"fornecedor": "Exemplo Vermelho", "fundo": "", "logo": "", "corFundo": "#c4161c", "corBalao": "vermelho", "lado": "esq"},
+    {"fornecedor": "Exemplo Azul", "fundo": "", "logo": "", "corFundo": "#1d3f94", "corBalao": "azul", "lado": "dir"}
+  ],
+  "paginas": [
+    {"nome": "Exemplo: 2 faixas", "faixas": ["Exemplo Vermelho", "Exemplo Azul"]}
+  ]
+}

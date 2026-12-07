@@ -114,9 +114,11 @@ function renderPainel(){
       <ol class="lista">${pg.faixas.map((f,i)=>`<li class="${i===sel.f?'ativo':''}" data-faixa="${i}"><span>${esc(f.fornecedor)} (${f.produtos.length})</span>
       <span><button class="mini" data-fa="cima">↑</button><button class="mini" data-fa="baixo">↓</button><button class="mini perigo" data-fa="del">✕</button></span></li>`).join('')}</ol>`;
   }
+  if(pg.tipo!=='capa') $('#edPagina').innerHTML += `<label>Exportar esta página como modelo<button class="mini" id="btExpModelo" style="width:100%;margin:3px 0 0">⬇ Baixar modelo (.zip)</button></label>`;
   // faixa
   const f = pg.faixas?.[sel.f];
   $('#edFaixa').innerHTML = !f ? '' : `<h3>Faixa: ${esc(f.fornecedor)}</h3>
+    <label>Faixa pronta<select id="selFaixaModelo"><option value="">— escolher da biblioteca —</option>${modelos.faixas.map(m=>`<option ${m.fornecedor===f.fornecedor?'selected':''}>${esc(m.fornecedor)}</option>`).join('')}</select></label>
     <label>Fornecedor<input data-f="fornecedor" value="${esc(f.fornecedor)}"></label>
     <div class="grade2"><label>Logo<input type="file" accept="image/*" data-up="logo"></label>
       <label>Fundo da faixa<input type="file" accept="image/*" data-up="fundo"></label></div>
@@ -174,6 +176,7 @@ painel.addEventListener('click', e=>{
     else if(!a) sel.x=i;
     return mudou();
   }
+  if(b.id==='btExpModelo') exportarModelo();
   if(b.id==='btAddFaixa'){ if(pg.faixas.length>=4) return aviso('Máximo de 4 faixas por página'); pg.faixas.push(novaFaixa()); sel.f=pg.faixas.length-1; sel.x=null; mudou(); }
   if(b.id==='btAddProd'){ const f=pg.faixas[sel.f]; f.produtos.push(novoProduto()); sel.x=f.produtos.length-1; mudou(); }
   if(b.id==='btTiraFoto'){ pg.faixas[sel.f].produtos[sel.x].foto=null; mudou(); }
@@ -187,7 +190,8 @@ painel.addEventListener('input', e=>{
     salvarLocal(); if(t.dataset.x==='tipo') render(); else renderPaginasSo(); }
 });
 painel.addEventListener('change', async e=>{
-  const t=e.target; if(!t.dataset.up || !t.files[0]) return;
+  const t=e.target;
+  if(t.id==='selFaixaModelo'&&t.value){ const f=state.paginas[sel.p].faixas[sel.f]; f.fornecedor=t.value; aplicarModeloFaixa(f); return mudou(); } if(!t.dataset.up || !t.files[0]) return;
   const url=await lerArquivo(t.files[0]); const pg=state.paginas[sel.p];
   if(t.dataset.up==='capa') pg.capa=url;
   if(t.dataset.up==='logo') pg.faixas[sel.f].logo=url;
@@ -204,8 +208,34 @@ function renderPaginasSo(){ const painelHTML=null; const ativo=document.activeEl
 }
 
 $('#btAddCapa').onclick=()=>{ state.paginas.push({id:uid(),tipo:'capa',capa:null,faixas:[]}); sel={p:state.paginas.length-1,f:null,x:null}; mudou(); };
+$('#btAddModelo').onclick=()=>{
+  if(!modelos.paginas.length) return aviso('Nenhuma página pronta na biblioteca ainda');
+  const lista=modelos.paginas.map((m,i)=>`${i+1}. ${m.nome}`).join('\n');
+  const r=prompt('Qual página pronta?\n\n'+lista+'\n\nDigite o número:'); const m=modelos.paginas[(+r)-1]; if(!m) return;
+  state.paginas.push({id:uid(),tipo:'produtos',faixas:m.faixas.map(faixaDoModelo)}); sel={p:state.paginas.length-1,f:0,x:null}; mudou(); };
 $('#btAddPag').onclick=()=>{ state.paginas.push({id:uid(),tipo:'produtos',faixas:[novaFaixa()]}); sel={p:state.paginas.length-1,f:0,x:null}; mudou(); };
 $('#btBdic').onclick=escolherBdic;
+
+/* ---------- modelos (pasta modelos/ do repositório) ---------- */
+let modelos={faixas:[], paginas:[]};
+fetch('modelos/modelos.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{ modelos=m; render(); }).catch(()=>{});
+function faixaDoModelo(nome){ const m=modelos.faixas.find(f=>f.fornecedor===nome); const f=novaFaixa(nome);
+  if(m){ f.fundo=m.fundo?('modelos/'+m.fundo):null; f.logo=m.logo?('modelos/'+m.logo):null; f.corFundo=m.corFundo||f.corFundo; f.corBalao=m.corBalao||f.corBalao; f.lado=m.lado||'esq'; f.colunas=m.colunas||0; }
+  return f; }
+function aplicarModeloFaixa(f){ const m=modelos.faixas.find(x=>x.fornecedor===f.fornecedor); if(!m) return;
+  const n=faixaDoModelo(m.fornecedor); Object.assign(f,{fundo:n.fundo,logo:n.logo,corFundo:n.corFundo,corBalao:n.corBalao,lado:n.lado}); }
+async function imgParaArquivo(url, nome, pasta){ if(!url) return ''; if(url.startsWith('modelos/')) return url.slice(8);
+  const ext=(url.match(/^data:image\/(\w+)/)||[,'png'])[1].replace('jpeg','jpg'); const arq=`img/${nome}.${ext}`;
+  pasta.file(arq, url.split(',')[1], {base64:true}); return arq; }
+async function exportarModelo(){
+  const pg=state.paginas[sel.p]; if(!pg||pg.tipo!=='produtos') return aviso('Selecione uma página de produtos');
+  const zip=new JSZip(); const faixas=[];
+  for(const f of pg.faixas){ const slug=norm(f.fornecedor);
+    faixas.push({fornecedor:f.fornecedor, fundo:await imgParaArquivo(f.fundo,slug+'-fundo',zip), logo:await imgParaArquivo(f.logo,slug+'-logo',zip), corFundo:f.corFundo, corBalao:f.corBalao, lado:f.lado, colunas:f.colunas}); }
+  zip.file('modelo.json', JSON.stringify({faixas, paginas:[{nome:pg.faixas.map(f=>f.fornecedor).join(' + '), faixas:faixas.map(f=>f.fornecedor)}]}, null, 2));
+  baixar(await zip.generateAsync({type:'blob'}), `modelo-${pg.faixas.map(f=>norm(f.fornecedor)).join('-')}.zip`);
+  aviso('Modelo baixado: envie o .zip para o Claude incluir na biblioteca');
+}
 
 /* ---------- importar planilha ---------- */
 const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'_');
@@ -230,7 +260,7 @@ $('#inPlanilha').addEventListener('change', async e=>{
     if(!g('descricao')) return;
     const pkey = g('pagina')||'1'; const fnome = g('fornecedor')||'Fornecedor';
     let pg = porPag[pkey]; if(!pg){ pg = porPag[pkey] = {id:uid(), tipo:'produtos', faixas:[]}; novas.push(pg); }
-    let fx = pg.faixas.find(f=>f.fornecedor===fnome); if(!fx){ fx=novaFaixa(fnome); pg.faixas.push(fx); }
+    let fx = pg.faixas.find(f=>f.fornecedor===fnome); if(!fx){ fx=faixaDoModelo(fnome); pg.faixas.push(fx); }
     const base={preco:g('preco'), preco2:g('preco2'), leveTotal:g('leveTotal')};
     fx.produtos.push({...novoProduto(), codigo:g('codigo'), nome:g('descricao'), tipo:tipoDe(g('tipo'), base),
       preco:g('preco'), preco2:g('preco2'), leveQtd:g('leveQtd'), leveTotal:g('leveTotal'), obs:g('obs'),

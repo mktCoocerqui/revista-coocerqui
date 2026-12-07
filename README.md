@@ -16,3 +16,10 @@ Tipos aceitos na coluna `tipo`: `cooperado`, `de/por`, `leve`, `unico`.
 ## Publicar no GitHub Pages
 Settings → Pages → Branch `main` / pasta raiz → Save. O site fica em `https://<usuario>.github.io/<repo>/`.
 A pasta BDIC funciona no Chrome ou Edge.
+
+## Modelos (faixas e páginas prontas)
+- Ficam em `modelos/modelos.json`, com as imagens em `modelos/img/`.
+- **+ Pronta** (em Páginas) cria uma página a partir de um modelo.
+- **Faixa pronta** (no painel da faixa) aplica fundo, logo e cores de um fornecedor.
+- Ao importar planilha, fornecedores que têm faixa pronta já vêm com fundo e logo.
+- **Baixar modelo (.zip)** exporta a página atual como modelo para incluir na biblioteca.
