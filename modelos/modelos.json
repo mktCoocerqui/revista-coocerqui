@@ -8,7 +8,15 @@
    "lado": "esq",
    "tipo": "depor",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/01-1.jpg",
+   "cardRel": [
+    31.23,
+    3.5,
+    67.0,
+    91.61
+   ],
+   "alturaFaixa": 286
   },
   {
    "fornecedor": "Venturelli",
@@ -18,7 +26,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/01-2.jpg",
+   "cardRel": [
+    2.27,
+    5.13,
+    75.94,
+    89.38
+   ],
+   "alturaFaixa": 273
   },
   {
    "fornecedor": "Rosaves",
@@ -28,7 +44,15 @@
    "lado": "esq",
    "tipo": "depor",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/01-3.jpg",
+   "cardRel": [
+    34.63,
+    5.23,
+    60.33,
+    88.85
+   ],
+   "alturaFaixa": 287
   },
   {
    "fornecedor": "SulBeef",
@@ -38,7 +62,15 @@
    "lado": "dir",
    "tipo": "depor",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/01-4.jpg",
+   "cardRel": [
+    5.54,
+    6.14,
+    56.68,
+    87.0
+   ],
+   "alturaFaixa": 277
   },
   {
    "fornecedor": "Limpeza 1",
@@ -48,7 +80,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/02-1.jpg",
+   "cardRel": [
+    3.27,
+    71.01,
+    93.95,
+    27.6
+   ],
+   "alturaFaixa": 576
   },
   {
    "fornecedor": "Limpeza 2",
@@ -58,7 +98,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/02-2.jpg",
+   "cardRel": [
+    3.4,
+    5.0,
+    93.95,
+    88.33
+   ],
+   "alturaFaixa": 180
   },
   {
    "fornecedor": "Limpeza 3",
@@ -68,7 +116,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/02-3.jpg",
+   "cardRel": [
+    3.02,
+    6.59,
+    93.95,
+    86.81
+   ],
+   "alturaFaixa": 182
   },
   {
    "fornecedor": "Limpeza 4",
@@ -78,7 +134,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/02-4.jpg",
+   "cardRel": [
+    2.9,
+    7.03,
+    93.95,
+    85.95
+   ],
+   "alturaFaixa": 185
   },
   {
    "fornecedor": "Fugini",
@@ -88,7 +152,15 @@
    "lado": "esq",
    "tipo": "leve",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/03-1.jpg",
+   "cardRel": [
+    36.78,
+    6.41,
+    58.44,
+    87.9
+   ],
+   "alturaFaixa": 281
   },
   {
    "fornecedor": "Heinz",
@@ -98,7 +170,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/03-2.jpg",
+   "cardRel": [
+    5.67,
+    6.09,
+    66.37,
+    88.53
+   ],
+   "alturaFaixa": 279
   },
   {
    "fornecedor": "Parati",
@@ -108,7 +188,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/03-3.jpg",
+   "cardRel": [
+    33.0,
+    5.57,
+    61.84,
+    87.46
+   ],
+   "alturaFaixa": 287
   },
   {
    "fornecedor": "Marpa",
@@ -118,7 +206,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/03-4.jpg",
+   "cardRel": [
+    5.04,
+    7.61,
+    65.99,
+    85.14
+   ],
+   "alturaFaixa": 276
   },
   {
    "fornecedor": "Piracanjuba",
@@ -128,7 +224,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/04-1.jpg",
+   "cardRel": [
+    38.04,
+    5.36,
+    58.44,
+    88.21
+   ],
+   "alturaFaixa": 280
   },
   {
    "fornecedor": "3 Corações",
@@ -138,7 +242,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/04-2.jpg",
+   "cardRel": [
+    9.95,
+    6.71,
+    66.5,
+    86.22
+   ],
+   "alturaFaixa": 283
   },
   {
    "fornecedor": "Doces Léo",
@@ -148,7 +260,15 @@
    "lado": "esq",
    "tipo": "leve",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/04-3.jpg",
+   "cardRel": [
+    27.71,
+    7.64,
+    64.11,
+    85.45
+   ],
+   "alturaFaixa": 275
   },
   {
    "fornecedor": "Basilar",
@@ -158,7 +278,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/04-4.jpg",
+   "cardRel": [
+    6.93,
+    7.02,
+    62.97,
+    85.96
+   ],
+   "alturaFaixa": 285
   },
   {
    "fornecedor": "Leão",
@@ -168,7 +296,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/05-1.jpg",
+   "cardRel": [
+    36.15,
+    5.76,
+    58.56,
+    88.85
+   ],
+   "alturaFaixa": 278
   },
   {
    "fornecedor": "Yoki",
@@ -178,7 +314,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/05-2.jpg",
+   "cardRel": [
+    7.43,
+    5.71,
+    58.44,
+    88.57
+   ],
+   "alturaFaixa": 280
   },
   {
    "fornecedor": "Castelo",
@@ -188,7 +332,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/05-3.jpg",
+   "cardRel": [
+    34.26,
+    3.01,
+    58.69,
+    44.07
+   ],
+   "alturaFaixa": 565
   },
   {
    "fornecedor": "Kinino",
@@ -198,7 +350,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/06-1.jpg",
+   "cardRel": [
+    32.62,
+    5.04,
+    58.56,
+    88.85
+   ],
+   "alturaFaixa": 278
   },
   {
    "fornecedor": "Diza",
@@ -208,7 +368,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/06-2.jpg",
+   "cardRel": [
+    17.0,
+    6.41,
+    58.56,
+    88.26
+   ],
+   "alturaFaixa": 281
   },
   {
    "fornecedor": "Melaré",
@@ -218,7 +386,15 @@
    "lado": "esq",
    "tipo": "leve",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/06-3.jpg",
+   "cardRel": [
+    32.12,
+    5.67,
+    58.44,
+    87.94
+   ],
+   "alturaFaixa": 282
   },
   {
    "fornecedor": "Sadia",
@@ -228,7 +404,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/06-4.jpg",
+   "cardRel": [
+    4.66,
+    6.74,
+    65.62,
+    87.59
+   ],
+   "alturaFaixa": 282
   },
   {
    "fornecedor": "Chef Chips",
@@ -238,7 +422,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/07-1.jpg",
+   "cardRel": [
+    7.56,
+    5.73,
+    65.74,
+    88.17
+   ],
+   "alturaFaixa": 279
   },
   {
    "fornecedor": "Mars",
@@ -248,7 +440,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/07-2.jpg",
+   "cardRel": [
+    29.35,
+    6.38,
+    65.62,
+    87.59
+   ],
+   "alturaFaixa": 282
   },
   {
    "fornecedor": "Fini",
@@ -258,7 +458,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/07-3.jpg",
+   "cardRel": [
+    9.7,
+    6.38,
+    65.87,
+    87.94
+   ],
+   "alturaFaixa": 282
   },
   {
    "fornecedor": "Elma Chips",
@@ -268,7 +476,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/07-4.jpg",
+   "cardRel": [
+    27.83,
+    5.71,
+    65.74,
+    87.86
+   ],
+   "alturaFaixa": 280
   },
   {
    "fornecedor": "Danone",
@@ -278,7 +494,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/08-1.jpg",
+   "cardRel": [
+    28.34,
+    0.0,
+    71.66,
+    93.62
+   ],
+   "alturaFaixa": 282
   },
   {
    "fornecedor": "Só Pesca",
@@ -288,7 +512,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/08-2.jpg",
+   "cardRel": [
+    7.05,
+    6.74,
+    58.31,
+    87.59
+   ],
+   "alturaFaixa": 282
   },
   {
    "fornecedor": "Seara",
@@ -298,7 +530,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/08-3.jpg",
+   "cardRel": [
+    29.22,
+    5.73,
+    65.74,
+    88.53
+   ],
+   "alturaFaixa": 279
   },
   {
    "fornecedor": "Perdigão",
@@ -308,7 +548,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/08-4.jpg",
+   "cardRel": [
+    9.07,
+    5.71,
+    65.74,
+    87.86
+   ],
+   "alturaFaixa": 280
   },
   {
    "fornecedor": "Nestlé Sorvetes",
@@ -318,7 +566,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/09-1.jpg",
+   "cardRel": [
+    19.9,
+    8.03,
+    57.05,
+    84.67
+   ],
+   "alturaFaixa": 274
   },
   {
    "fornecedor": "Porto Alegre",
@@ -328,7 +584,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/09-2.jpg",
+   "cardRel": [
+    28.72,
+    6.94,
+    66.37,
+    87.85
+   ],
+   "alturaFaixa": 288
   },
   {
    "fornecedor": "Frutap",
@@ -338,7 +602,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/09-3.jpg",
+   "cardRel": [
+    3.02,
+    5.36,
+    66.25,
+    90.36
+   ],
+   "alturaFaixa": 280
   },
   {
    "fornecedor": "Sorocaba Refrescos",
@@ -348,7 +620,15 @@
    "lado": "esq",
    "tipo": "depor",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/09-4.jpg",
+   "cardRel": [
+    28.84,
+    4.63,
+    66.25,
+    89.68
+   ],
+   "alturaFaixa": 281
   },
   {
    "fornecedor": "Mili",
@@ -358,7 +638,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/10-1.jpg",
+   "cardRel": [
+    41.31,
+    38.62,
+    57.93,
+    55.17
+   ],
+   "alturaFaixa": 290
   },
   {
    "fornecedor": "Colgate",
@@ -368,7 +656,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/10-2.jpg",
+   "cardRel": [
+    5.42,
+    6.64,
+    61.96,
+    84.13
+   ],
+   "alturaFaixa": 271
   },
   {
    "fornecedor": "Damapel",
@@ -378,7 +674,15 @@
    "lado": "esq",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/10-3.jpg",
+   "cardRel": [
+    34.26,
+    9.09,
+    61.96,
+    79.72
+   ],
+   "alturaFaixa": 286
   },
   {
    "fornecedor": "Suzano",
@@ -388,7 +692,15 @@
    "lado": "dir",
    "tipo": "cooperado",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/10-4.jpg",
+   "cardRel": [
+    6.05,
+    11.59,
+    66.12,
+    82.61
+   ],
+   "alturaFaixa": 276
   },
   {
    "fornecedor": "Cerveja 1",
@@ -398,7 +710,15 @@
    "lado": "esq",
    "tipo": "depor",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/11-1.jpg",
+   "cardRel": [
+    3.4,
+    66.15,
+    92.95,
+    32.74
+   ],
+   "alturaFaixa": 452
   },
   {
    "fornecedor": "Cerveja 2",
@@ -408,7 +728,15 @@
    "lado": "esq",
    "tipo": "depor",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/11-2.jpg",
+   "cardRel": [
+    3.4,
+    3.7,
+    92.95,
+    91.98
+   ],
+   "alturaFaixa": 162
   },
   {
    "fornecedor": "Cerveja 3",
@@ -418,7 +746,15 @@
    "lado": "esq",
    "tipo": "depor",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/11-3.jpg",
+   "cardRel": [
+    3.4,
+    4.32,
+    92.95,
+    91.98
+   ],
+   "alturaFaixa": 162
   },
   {
    "fornecedor": "Cerveja 4",
@@ -428,7 +764,15 @@
    "lado": "esq",
    "tipo": "depor",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/11-4.jpg",
+   "cardRel": [
+    3.4,
+    4.32,
+    92.95,
+    91.98
+   ],
+   "alturaFaixa": 162
   },
   {
    "fornecedor": "Cerveja 5",
@@ -438,7 +782,15 @@
    "lado": "esq",
    "tipo": "depor",
    "fundo": "",
-   "logo": ""
+   "logo": "",
+   "faixaImg": "faixas/11-5.jpg",
+   "cardRel": [
+    3.4,
+    3.24,
+    92.95,
+    80.54
+   ],
+   "alturaFaixa": 185
   }
  ],
  "paginas": [

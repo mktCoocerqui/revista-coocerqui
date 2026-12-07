@@ -101,3 +101,10 @@ input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid
 .modo-mover .faixa.livre .alca{display:block;position:absolute;right:-6px;bottom:-6px;width:16px;height:16px;background:#ffd400;border:2px solid #1d2b1f;border-radius:4px;cursor:nwse-resize;z-index:6}
 .modo-mover .faixa.livre:hover{outline:2px dashed #ffd400}
 .prod .foto{overflow:visible}
+
+.faixa.com-img{background-size:100% 100%;padding:0;display:block}
+.faixa.livre.cheia{background-size:100% 100%;background-color:#ddd}
+.card-rel{position:absolute;display:flex}
+.card-rel .card{width:100%;height:100%;box-shadow:none;padding:8px 10px}
+.galeria .grade-modelos:has(.cartao-faixa){grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.cartao-faixa img,.faixa-previa{aspect-ratio:794/280 !important;object-fit:cover}

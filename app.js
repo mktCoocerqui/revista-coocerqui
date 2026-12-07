@@ -87,6 +87,12 @@ function render(){
               ${ft?`<img src="${ft}" style="transform:scale(${pr.escala||1})">`:`<div class="sem">${esc(pr.codigo)||'foto'}</div>`}</div>
             <div class="info"><div class="nome">${esc(pr.nome)}</div>${balao(pr, f.corBalao)}</div>
             ${pr.obs?`<div class="obs">${esc(pr.obs)}</div>`:''}</div>`; }).join('');
+        const cardHTML = `<div class="card ${col>=3?'compacto':''} ${col>=4?'mini4':''}" style="--col:${col}">${prods||''}</div>`;
+        const relCard = f.cardRel ? `<div class="card-rel" style="left:${f.cardRel[0]}%;top:${f.cardRel[1]}%;width:${f.cardRel[2]}%;height:${f.cardRel[3]}%">${cardHTML}</div>` : '';
+        if(pg.fundo && f.cheia && f.rect){ const [x,y,w,h]=f.rect;
+          return `<div class="faixa livre cheia ${pi===sel.p&&fi===sel.f?'sel':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-image:url(${f.fundoFaixa})" data-p="${pi}" data-f="${fi}">${relCard}<span class="alca"></span></div>`; }
+        if(!pg.fundo && f.fundoFaixa && f.cardRel && !f.fundo){
+          return `<div class="faixa com-img ${pi===sel.p&&fi===sel.f?'sel':''}" style="background-image:url(${f.fundoFaixa})" data-p="${pi}" data-f="${fi}">${relCard}</div>`; }
         if(pg.fundo && f.rect){ const [x,y,w,h]=f.rect;
           return `<div class="faixa livre ${pi===sel.p&&fi===sel.f?'sel':''}" style="left:${x-2}px;top:${y-2}px;width:${w+4}px;height:${h+4}px" data-p="${pi}" data-f="${fi}">
             <div class="card ${col>=3?'compacto':''} ${col>=4?'mini4':''}" style="--col:${col}">${prods||''}</div><span class="alca"></span></div>`; }
@@ -192,7 +198,7 @@ painel.addEventListener('click', e=>{
     return mudou();
   }
   if(b.id==='btExpModelo') exportarModelo();
-  if(b.id==='btAddFaixa'){ if(pg.faixas.length>=5) return aviso('Máximo de 5 faixas por página'); pg.faixas.push(novaFaixa()); sel.f=pg.faixas.length-1; sel.x=null; mudou(); }
+  if(b.id==='btAddFaixa'){ if(pg.faixas.length>=5) return aviso('Máximo de 5 faixas por página'); abrirGaleriaFaixas(); }
   if(b.id==='btAddProd'){ const f=pg.faixas[sel.f]; f.produtos.push(novoProduto()); sel.x=f.produtos.length-1; mudou(); }
   if(b.id==='btResetPos'){ const pr=pg.faixas[sel.f].produtos[sel.x]; pr.dx=0; pr.dy=0; pr.escala=1; mudou(); }
   if(b.id==='btTiraFoto'){ pg.faixas[sel.f].produtos[sel.x].foto=null; mudou(); }
@@ -226,11 +232,25 @@ function renderPaginasSo(){ const painelHTML=null; const ativo=document.activeEl
 $('#btAddCapa').onclick=()=>{ state.paginas.push({id:uid(),tipo:'capa',capa:null,faixas:[]}); sel={p:state.paginas.length-1,f:null,x:null}; mudou(); };
 $('#btAddModelo').onclick=()=>{
   if(!modelos.paginas.length) return aviso('Nenhuma página pronta na biblioteca ainda');
-  const g=$('#galeria'); g.querySelector('.grade-modelos').innerHTML = modelos.paginas.map((m,i)=>`<button class="cartao-modelo" data-m="${i}">
+  const g=$('#galeria'); g.dataset.modo='pagina'; g.querySelector('h3').textContent='Escolha uma página pronta'; g.querySelector('.grade-modelos').innerHTML = modelos.paginas.map((m,i)=>`<button class="cartao-modelo" data-m="${i}">
     ${m.previa?`<img src="modelos/${m.previa}" loading="lazy">`:'<div class="sem-previa">sem prévia</div>'}<span>${esc(m.nome)}</span></button>`).join('');
   g.classList.add('on'); };
+function abrirGaleriaFaixas(){
+  const g=$('#galeria'); g.dataset.modo='faixa'; g.querySelector('h3').textContent='Escolha uma faixa';
+  g.querySelector('.grade-modelos').innerHTML = `<button class="cartao-modelo cartao-faixa" data-fx="-1"><div class="sem-previa faixa-previa">+ Faixa em branco</div><span>Faixa em branco</span></button>` +
+    modelos.faixas.map((m,i)=>`<button class="cartao-modelo cartao-faixa" data-fx="${i}">${m.faixaImg?`<img src="modelos/${m.faixaImg}" loading="lazy">`:'<div class="sem-previa faixa-previa">sem prévia</div>'}<span>${esc(m.fornecedor)} (${m.qtd||0})</span></button>`).join('');
+  g.classList.add('on'); }
+function adicionarFaixa(i){
+  const pg=state.paginas[sel.p]; const f = i<0 ? novaFaixa() : faixaDoModelo(modelos.faixas[i].fornecedor);
+  if(pg.fundo){ const ys=pg.faixas.filter(x=>x.rect).map(x=>x.rect[1]+x.rect[3]); const y=Math.min(1123-140, ys.length?Math.max(...ys)+8:20);
+    f.cheia=true; f.rect=[0,y,794,Math.min(f.alturaFaixa||280,1123-y)]; if(!f.fundoFaixa){ f.fundoFaixa=''; f.cardRel=[3,6,94,88]; } }
+  pg.faixas.push(f); sel.f=pg.faixas.length-1; sel.x=null; mudou();
+  if(pg.fundo) aviso('Faixa adicionada: ligue o ✋ Mover para posicionar');
+}
 $('#galeria').addEventListener('click', e=>{
-  const g=$('#galeria'); const c=e.target.closest('.cartao-modelo');
+  const g=$('#galeria'); const cf=e.target.closest('.cartao-faixa');
+  if(cf){ g.classList.remove('on'); adicionarFaixa(+cf.dataset.fx); return; }
+  const c=e.target.closest('.cartao-modelo');
   if(c){ const m=modelos.paginas[+c.dataset.m];
     const fx=m.faixas.map(faixaDoModelo); if(m.rects) fx.forEach((f,i)=>f.rect=m.rects[i]);
     state.paginas.push({id:uid(),tipo:'produtos',fundo:m.fundo?('modelos/'+m.fundo):null,faixas:fx}); sel={p:state.paginas.length-1,f:0,x:null};
@@ -245,10 +265,11 @@ let modelos={faixas:[], paginas:[]};
 fetch('modelos/modelos.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{ modelos=m; render(); }).catch(()=>{});
 function faixaDoModelo(nome){ const m=modelos.faixas.find(f=>f.fornecedor===nome); const f=novaFaixa(nome);
   if(m){ f.fundo=m.fundo?('modelos/'+m.fundo):null; f.logo=m.logo?('modelos/'+m.logo):null; f.corFundo=m.corFundo||f.corFundo; f.corBalao=m.corBalao||f.corBalao; f.lado=m.lado||'esq'; f.colunas=m.colunas||0;
+    if(m.faixaImg){ f.fundoFaixa='modelos/'+m.faixaImg; f.cardRel=m.cardRel; f.alturaFaixa=m.alturaFaixa; }
     for(let i=0;i<(m.qtd||0);i++) f.produtos.push({...novoProduto(), nome:'Nome do produto', tipo:m.tipo||'cooperado', exemplo:true}); }
   return f; }
 function aplicarModeloFaixa(f){ const m=modelos.faixas.find(x=>x.fornecedor===f.fornecedor); if(!m) return;
-  const n=faixaDoModelo(m.fornecedor); Object.assign(f,{fundo:n.fundo,logo:n.logo,corFundo:n.corFundo,corBalao:n.corBalao,lado:n.lado}); }
+  const n=faixaDoModelo(m.fornecedor); Object.assign(f,{fundo:n.fundo,logo:n.logo,corFundo:n.corFundo,corBalao:n.corBalao,lado:n.lado,fundoFaixa:n.fundoFaixa,cardRel:n.cardRel,alturaFaixa:n.alturaFaixa}); }
 async function imgParaArquivo(url, nome, pasta){ if(!url) return ''; if(url.startsWith('modelos/')) return url.slice(8);
   const ext=(url.match(/^data:image\/(\w+)/)||[,'png'])[1].replace('jpeg','jpg'); const arq=`img/${nome}.${ext}`;
   pasta.file(arq, url.split(',')[1], {base64:true}); return arq; }
