@@ -166,3 +166,5 @@ input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid
 .tag b{background:#ffffff33;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer}
 .tag b:hover{background:#c4161c}
 .tags input{border:0;flex:1;min-width:120px;margin:0;padding:6px;font-size:14px;outline:none}
+.r-pagtoda{display:block}
+.r-dica{font-size:11px;color:#6b7a6e;margin:0 0 8px}
