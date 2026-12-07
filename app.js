@@ -245,7 +245,9 @@ function renderPaginasSo(){ const painelHTML=null; const ativo=document.activeEl
 $('#btAddCapa').onclick=()=>{ state.paginas.push({id:uid(),tipo:'capa',capa:null,faixas:[]}); sel={p:state.paginas.length-1,f:null,x:null}; mudou(); };
 $('#btAddModelo').onclick=()=>{
   if(!modelos.paginas.length) return aviso('Nenhuma página pronta na biblioteca ainda');
-  const g=$('#galeria'); g.dataset.modo='pagina'; g.querySelector('h3').textContent='Escolha uma página pronta'; g.querySelector('.grade-modelos').innerHTML = modelos.paginas.map((m,i)=>`<button class="cartao-modelo" data-m="${i}">
+  const g=$('#galeria'); g.dataset.modo='pagina'; g.querySelector('h3').textContent='Escolha uma página pronta'; g.querySelector('.grade-modelos').innerHTML = `<button class="cartao-modelo cartao-subir"><div class="sem-previa subir-previa">⬆<br>Subir página nova</div><span>Enviar imagem de uma página</span></button>` +
+    minhasPaginas.map(m=>`<button class="cartao-modelo cartao-minha" data-minha="${m.id}"><img src="${m.previa}"><span>${esc(m.nome)} <small>(enviada)</small></span><i class="apagar-minha" data-apagar="${m.id}" title="Remover da galeria">✕</i></button>`).join('') +
+    modelos.paginas.map((m,i)=>`<button class="cartao-modelo" data-m="${i}">
     ${m.previa?`<img src="modelos/${m.previa}" loading="lazy">`:'<div class="sem-previa">sem prévia</div>'}<span>${esc(m.nome)}</span></button>`).join('');
   g.classList.add('on'); };
 function abrirGaleriaFaixas(){
@@ -287,7 +289,13 @@ function adicionarFaixa(i){
   if(pg.fundo) aviso('Faixa adicionada: ligue o ✏️ Editar para posicionar');
 }
 $('#galeria').addEventListener('click', e=>{
-  const g=$('#galeria'); const cf=e.target.closest('.cartao-faixa');
+  const g=$('#galeria');
+  const ap=e.target.closest('[data-apagar]');
+  if(ap){ e.stopPropagation(); if(confirm('Remover esta página da galeria?')){ DB.apagar(ap.dataset.apagar); minhasPaginas=minhasPaginas.filter(m=>m.id!==ap.dataset.apagar); ap.closest('.cartao-minha').remove(); } return; }
+  if(e.target.closest('.cartao-subir')){ $('#inPaginaNova').click(); return; }
+  const cm=e.target.closest('.cartao-minha');
+  if(cm){ g.classList.remove('on'); usarPaginaEnviada(minhasPaginas.find(m=>m.id===cm.dataset.minha)); return; }
+  const cf=e.target.closest('.cartao-faixa');
   if(cf){ g.classList.remove('on'); if(g.dataset.modo==='trocar') trocarFaixa(+cf.dataset.fx); else adicionarFaixa(+cf.dataset.fx); return; }
   const c=e.target.closest('.cartao-modelo');
   if(c){ const m=modelos.paginas[+c.dataset.m];
@@ -320,6 +328,54 @@ async function exportarModelo(){
   zip.file('modelo.json', JSON.stringify({faixas, paginas:[{nome:pg.faixas.map(f=>f.fornecedor).join(' + '), faixas:faixas.map(f=>f.fornecedor)}]}, null, 2));
   baixar(await zip.generateAsync({type:'blob'}), `modelo-${pg.faixas.map(f=>norm(f.fornecedor)).join('-')}.zip`);
   aviso('Modelo baixado: envie o .zip para o Claude incluir na biblioteca');
+}
+
+/* ---------- páginas enviadas pelo usuário (guardadas no navegador, IndexedDB) ---------- */
+const DB={ abrir(){ return new Promise((ok,erro)=>{ const r=indexedDB.open('revistaCoocerqui',1); r.onupgradeneeded=()=>r.result.createObjectStore('paginas',{keyPath:'id'}); r.onsuccess=()=>ok(r.result); r.onerror=()=>erro(r.error); }); },
+  async todas(){ const db=await this.abrir(); return new Promise(ok=>{ const q=db.transaction('paginas').objectStore('paginas').getAll(); q.onsuccess=()=>ok(q.result||[]); q.onerror=()=>ok([]); }); },
+  async salvar(p){ const db=await this.abrir(); return new Promise(ok=>{ const t=db.transaction('paginas','readwrite'); t.objectStore('paginas').put(p); t.oncomplete=ok; }); },
+  async apagar(id){ const db=await this.abrir(); return new Promise(ok=>{ const t=db.transaction('paginas','readwrite'); t.objectStore('paginas').delete(id); t.oncomplete=ok; }); } };
+let minhasPaginas=[];
+DB.todas().then(l=>minhasPaginas=l).catch(()=>{});
+
+function carregarImg(url){ return new Promise((ok,erro)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=erro; i.src=url; }); }
+// acha os cards brancos da página (mesma lógica usada nas páginas da biblioteca)
+function detectarCards(ctx){
+  const W=794,H=1123,C=4, gw=Math.ceil(W/C), gh=Math.ceil(H/C); const d=ctx.getImageData(0,0,W,H).data; const g=new Uint8Array(gw*gh);
+  for(let cy=0;cy<gh;cy++) for(let cx=0;cx<gw;cx++){ let b=0,t=0;
+    for(let y=cy*C;y<Math.min(H,cy*C+C);y++) for(let x=cx*C;x<Math.min(W,cx*C+C);x++){ const i=(y*W+x)*4; t++; if(Math.min(d[i],d[i+1],d[i+2])>243) b++; }
+    g[cy*gw+cx] = b/t>0.85 ? 1:0; }
+  const vis=new Uint8Array(gw*gh), rects=[];
+  for(let k=0;k<g.length;k++){ if(!g[k]||vis[k]) continue; let x0=1e9,y0=1e9,x1=0,y1=0; const pilha=[k]; vis[k]=1;
+    while(pilha.length){ const p=pilha.pop(), x=p%gw, y=(p/gw)|0; x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+      for(const q of [p-1,p+1,p-gw,p+gw]){ if(q<0||q>=g.length||vis[q]||!g[q]) continue; if((q===p-1&&x===0)||(q===p+1&&x===gw-1)) continue; vis[q]=1; pilha.push(q); } }
+    const r=[x0*C,y0*C,(x1-x0+1)*C,(y1-y0+1)*C]; if(r[2]>250 && r[3]>100) rects.push(r); }
+  return rects.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+}
+async function subirPaginaNova(file){
+  aviso('Analisando a página…');
+  const img=await carregarImg(await lerArquivo(file));
+  const cv=document.createElement('canvas'); cv.width=794; cv.height=1123; const ctx=cv.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(img,0,0,794,1123);
+  const rects=detectarCards(ctx);
+  const fundo=cv.toDataURL('image/jpeg',0.92);
+  const faixas=rects.map((r,i)=>{
+    const top = i===0?0:Math.round((rects[i-1][1]+rects[i-1][3]+r[1])/2), bot = i===rects.length-1?1123:Math.round((r[1]+r[3]+rects[i+1][1])/2);
+    const c2=document.createElement('canvas'); c2.width=794; c2.height=bot-top; c2.getContext('2d').drawImage(cv,0,top,794,bot-top,0,0,794,bot-top);
+    return {fornecedor:`Faixa ${i+1}`, qtd:4, corBalao:'verde', tipo:'cooperado', rect:r, tira:[top,bot-top],
+      faixaImg:c2.toDataURL('image/jpeg',0.9), alturaFaixa:bot-top, cardRel:[+(r[0]/7.94).toFixed(2), +((r[1]-top)/(bot-top)*100).toFixed(2), +(r[2]/7.94).toFixed(2), +(r[3]/(bot-top)*100).toFixed(2)]};
+  });
+  const nome=file.name.replace(/\.[^.]+$/,'');
+  const pag={id:uid(), nome, fundo, previa:fundo, faixas};
+  await DB.salvar(pag); minhasPaginas.push(pag);
+  aviso(rects.length? `${rects.length} cards encontrados em "${nome}"` : 'Nenhum card branco encontrado: a página entra só com o fundo');
+  usarPaginaEnviada(pag);
+}
+function usarPaginaEnviada(m){
+  const fx=m.faixas.map(d=>{ const f=novaFaixa(d.fornecedor); Object.assign(f,{corBalao:d.corBalao, rect:[...d.rect], tira:d.tira, fundoFaixa:d.faixaImg, alturaFaixa:d.alturaFaixa, cardRel:d.cardRel});
+    for(let i=0;i<d.qtd;i++) f.produtos.push({...novoProduto(), nome:'Nome do produto', tipo:d.tipo, exemplo:true}); return f; });
+  state.paginas.push({id:uid(),tipo:'produtos',fundo:m.fundo,faixas:fx}); sel={p:state.paginas.length-1,f:fx.length?0:null,x:null}; mudou();
+  setTimeout(()=>document.querySelectorAll('.pagina')[sel.p]?.scrollIntoView({behavior:'smooth'}),50);
 }
 
 /* ---------- importar planilha ---------- */
@@ -459,6 +515,9 @@ $('#inFaixaNova').addEventListener('change', async e=>{
     aviso('Faixa nova adicionada: ajuste o nome, o lado do card e os produtos no painel');
   }; img.src=url; e.target.value='';
 });
+
+$('#inPaginaNova').addEventListener('change', async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; $('#galeria').classList.remove('on');
+  try{ await subirPaginaNova(f); }catch(err){ console.error(err); aviso('Não consegui ler essa imagem'); } });
 
 registrar();
 render();
