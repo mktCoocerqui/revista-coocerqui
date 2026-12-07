@@ -104,6 +104,7 @@ function render(){
 }
 
 $('#palco').addEventListener('click', e=>{
+  document.activeElement?.blur?.();
   const pr=e.target.closest('.prod'), fx=e.target.closest('.faixa'), pg=e.target.closest('.pagina');
   if(pr) sel={p:+pr.dataset.p, f:+pr.dataset.f, x:+pr.dataset.x};
   else if(fx) sel={p:+fx.dataset.p, f:+fx.dataset.f, x:null};
@@ -341,6 +342,7 @@ let mover=false;
 $('#btMover').onclick=()=>{ mover=!mover; document.body.classList.toggle('modo-mover',mover); $('#btMover').textContent = mover?'✋ Mover: LIGADO':'✋ Mover'; };
 let arr=null;
 $('#palco').addEventListener('pointerdown', e=>{
+  document.activeElement?.blur?.();
   if(!mover) return;
   const alca=e.target.closest('.alca'), pr=e.target.closest('.prod'), fx=e.target.closest('.faixa.livre');
   if(!alca && !pr && !fx) return;
