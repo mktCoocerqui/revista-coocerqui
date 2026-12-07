@@ -41,12 +41,12 @@ input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid
 .faixa .logo{flex:0 0 190px;display:flex;align-items:center;justify-content:center;height:100%}
 .faixa .logo img{max-width:190px;max-height:150px;object-fit:contain}
 .faixa .logo .logo-txt{font-weight:800;font-size:30px;color:#fff;text-align:center;text-shadow:0 2px 6px #0004}
-.card{flex:1;background:#fff;border-radius:18px;padding:12px 14px;display:grid;gap:10px 12px;align-content:stretch;grid-auto-rows:1fr;box-shadow:0 2px 8px #0002;height:100%}
-.prod{position:relative;display:grid;grid-template-columns:44% 56%;align-items:center;align-content:center;min-height:0;cursor:pointer;border-radius:8px}
+.card{flex:1;background:#fff;border-radius:18px;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:center;align-content:space-evenly;gap:8px 0;box-shadow:0 2px 8px #0002;height:100%}
+.prod{flex:0 0 calc(100% / var(--col));max-width:calc(100% / var(--col));padding:0 4px;position:relative;display:grid;grid-template-columns:44% 56%;align-items:center;align-content:center;min-height:0;cursor:pointer;border-radius:8px}
 .prod.sel{outline:3px dashed #ffd400}
 .prod .foto{position:static;height:100%;max-height:170px;min-height:60px;display:flex;align-items:center;justify-content:center}
 .prod .foto img{max-width:100%;max-height:100%;object-fit:contain}
-.prod .foto .sem{font-size:10px;color:#aaa;border:1px dashed #ccc;border-radius:6px;padding:14px 6px;text-align:center}
+.prod .foto .sem{width:86%;aspect-ratio:1;max-height:100%;background:#d9d9d9;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#8a8a8a}
 .selo{position:absolute;top:calc(50% - 60px);left:-2px;width:46px;height:46px;border-radius:50%;background:radial-gradient(#1b9a46,#0b5f2a);color:#ffe600;font-size:6.5px;font-weight:900;line-height:1.05;display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid #ffe600;z-index:2;transform:rotate(-8deg)}
 .prod .info{display:flex;flex-direction:column;gap:4px;padding-left:4px}
 .prod .nome{font-weight:600;font-size:12.5px;line-height:1.12;color:#1d2b1f}
@@ -67,3 +67,16 @@ input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid
 .bal.unico .valor .int{font-size:40px;color:var(--c)}
 .bal.unico .valor .rs,.bal.unico .valor .cent{color:var(--c)}
 .bal .de{font-size:9px;font-weight:800;color:var(--c)}
+
+.card.compacto .prod{grid-template-columns:40% 60%}
+.card.compacto .nome{font-size:10.5px}
+.card.compacto .bal .grande{min-width:0;padding:2px 6px 3px}
+.card.compacto .bal .valor .int{font-size:24px}
+.card.compacto .bal .valor .cent{font-size:11px}
+.card.compacto .bal .peq{font-size:11px;padding:0 5px}
+.card.compacto .bal .grande .rot{font-size:7px}
+.card.compacto .bal .leve{font-size:7px}.card.compacto .bal .leve b{font-size:9px}
+.card.compacto .selo{width:36px;height:36px;font-size:5px}
+.card.mini4 .nome{font-size:9.5px}
+.card.mini4 .bal .valor .int{font-size:20px}
+.card.mini4 .bal .peq{font-size:9.5px}

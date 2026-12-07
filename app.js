@@ -17,14 +17,14 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 function aviso(t){ const a=$('#aviso'); a.textContent=t; a.classList.add('on'); clearTimeout(a._t); a._t=setTimeout(()=>a.classList.remove('on'),2600); }
 function num(v){ if(v===''||v==null) return null; const n=parseFloat(String(v).replace(/[R$\s]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.')); return isNaN(n)?null:n; }
 function partes(v){ const n=num(v); if(n==null) return null; const [i,c]=n.toFixed(2).split('.'); return {i, c}; }
-function brl(v){ const n=num(v); return n==null?'':n.toFixed(2).replace('.',','); }
+function brl(v){ const n=num(v); return n==null?'0,00':n.toFixed(2).replace('.',','); }
 function lerArquivo(file){ return new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(file); }); }
 function salvarLocal(){ try{ localStorage.setItem('revistaCoocerqui', JSON.stringify(state)); }catch(e){ /* imagens grandes podem passar do limite: use "Salvar projeto" */ } }
 function carregarLocal(){ try{ return JSON.parse(localStorage.getItem('revistaCoocerqui')); }catch(e){ return null; } }
 function mudou(){ salvarLocal(); render(); }
 
 /* ---------- balões de preço ---------- */
-function valorHTML(v){ const p=partes(v); if(!p) return '<div class="valor"><span class="int">--</span></div>';
+function valorHTML(v){ const p=partes(v); if(!p) return '<div class="valor"><span class="rs">R$</span><span class="int">0</span><span class="cent">,00</span></div>';
   return `<div class="valor"><span class="rs">R$</span><span class="int">${p.i}</span><span class="cent">,${p.c}</span></div>`; }
 function balao(pr, cor){
   const c = CORES_BALAO[cor] || cor;
@@ -74,13 +74,13 @@ function render(){
         const prods = f.produtos.map((pr, xi)=>{ const ft=fotoDe(pr);
           return `<div class="prod ${pi===sel.p&&fi===sel.f&&xi===sel.x?'sel':''}" data-p="${pi}" data-f="${fi}" data-x="${xi}">
             <div class="foto">${pr.selo?'<div class="selo">COMPROU<br>VIROU<br>PRESENTE<br>PRODUTO<br>PARTICIPANTE</div>':''}
-              ${ft?`<img src="${ft}">`:`<div class="sem">sem foto<br>${esc(pr.codigo)}</div>`}</div>
+              ${ft?`<img src="${ft}">`:`<div class="sem">${esc(pr.codigo)||'foto'}</div>`}</div>
             <div class="info"><div class="nome">${esc(pr.nome)}</div>${balao(pr, f.corBalao)}</div>
             ${pr.obs?`<div class="obs">${esc(pr.obs)}</div>`:''}</div>`; }).join('');
         const fundo = f.fundo?`background-image:url(${f.fundo});`:`background:${f.corFundo};`;
         return `<div class="faixa ${f.lado==='dir'?'logo-dir':''} ${pi===sel.p&&fi===sel.f?'sel':''}" style="${fundo}" data-p="${pi}" data-f="${fi}">
           <div class="logo">${f.logo?`<img src="${f.logo}">`:`<div class="logo-txt">${esc(f.fornecedor)}</div>`}</div>
-          <div class="card" style="grid-template-columns:repeat(${col},1fr)">${prods||'<div class="vazio" style="font-size:12px">Adicione produtos</div>'}</div></div>`;
+          <div class="card ${col>=3?'compacto':''} ${col>=4?'mini4':''}" style="--col:${col}">${prods||'<div class="vazio" style="font-size:12px">Adicione produtos</div>'}</div></div>`;
       }).join('');
       el.innerHTML = `<div class="faixas">${fx||'<div class="vazio">Página vazia<br><small>Adicione faixas de fornecedor</small></div>'}</div>
         ${state.validade?`<div class="validade"><span>${esc(state.validade)}</span></div>`:''}`;
@@ -177,7 +177,7 @@ painel.addEventListener('click', e=>{
     return mudou();
   }
   if(b.id==='btExpModelo') exportarModelo();
-  if(b.id==='btAddFaixa'){ if(pg.faixas.length>=4) return aviso('Máximo de 4 faixas por página'); pg.faixas.push(novaFaixa()); sel.f=pg.faixas.length-1; sel.x=null; mudou(); }
+  if(b.id==='btAddFaixa'){ if(pg.faixas.length>=5) return aviso('Máximo de 5 faixas por página'); pg.faixas.push(novaFaixa()); sel.f=pg.faixas.length-1; sel.x=null; mudou(); }
   if(b.id==='btAddProd'){ const f=pg.faixas[sel.f]; f.produtos.push(novoProduto()); sel.x=f.produtos.length-1; mudou(); }
   if(b.id==='btTiraFoto'){ pg.faixas[sel.f].produtos[sel.x].foto=null; mudou(); }
   if(b.id==='btTiraFundo'){ const f=pg.faixas[sel.f]; f.fundo=null; f.logo=null; mudou(); }
@@ -186,7 +186,7 @@ painel.addEventListener('input', e=>{
   const t=e.target; const pg=state.paginas[sel.p];
   if(t.id==='inValidade'){ state.validade=t.value; salvarLocal(); renderPaginasSo(); return; }
   if(t.dataset.f){ const f=pg.faixas[sel.f]; f[t.dataset.f] = t.dataset.f==='colunas'? +t.value : t.value; salvarLocal(); renderPaginasSo(); }
-  if(t.dataset.x){ const pr=pg.faixas[sel.f].produtos[sel.x]; pr[t.dataset.x] = t.type==='checkbox'? t.checked : t.value;
+  if(t.dataset.x){ const pr=pg.faixas[sel.f].produtos[sel.x]; pr.exemplo=false; pr[t.dataset.x] = t.type==='checkbox'? t.checked : t.value;
     salvarLocal(); if(t.dataset.x==='tipo') render(); else renderPaginasSo(); }
 });
 painel.addEventListener('change', async e=>{
@@ -220,7 +220,8 @@ $('#btBdic').onclick=escolherBdic;
 let modelos={faixas:[], paginas:[]};
 fetch('modelos/modelos.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{ modelos=m; render(); }).catch(()=>{});
 function faixaDoModelo(nome){ const m=modelos.faixas.find(f=>f.fornecedor===nome); const f=novaFaixa(nome);
-  if(m){ f.fundo=m.fundo?('modelos/'+m.fundo):null; f.logo=m.logo?('modelos/'+m.logo):null; f.corFundo=m.corFundo||f.corFundo; f.corBalao=m.corBalao||f.corBalao; f.lado=m.lado||'esq'; f.colunas=m.colunas||0; }
+  if(m){ f.fundo=m.fundo?('modelos/'+m.fundo):null; f.logo=m.logo?('modelos/'+m.logo):null; f.corFundo=m.corFundo||f.corFundo; f.corBalao=m.corBalao||f.corBalao; f.lado=m.lado||'esq'; f.colunas=m.colunas||0;
+    for(let i=0;i<(m.qtd||0);i++) f.produtos.push({...novoProduto(), nome:'Nome do produto', tipo:m.tipo||'cooperado', exemplo:true}); }
   return f; }
 function aplicarModeloFaixa(f){ const m=modelos.faixas.find(x=>x.fornecedor===f.fornecedor); if(!m) return;
   const n=faixaDoModelo(m.fornecedor); Object.assign(f,{fundo:n.fundo,logo:n.logo,corFundo:n.corFundo,corBalao:n.corBalao,lado:n.lado}); }
@@ -253,14 +254,15 @@ $('#inPlanilha').addEventListener('change', async e=>{
   if(!linhas.length) return aviso('Planilha vazia');
   const mapa={}; Object.keys(linhas[0]).forEach(h=>{ const n=norm(h); for(const [k,al] of Object.entries(ALIAS)) if(al.includes(n)&&!mapa[k]) mapa[k]=h; });
   if(!mapa.descricao) return aviso('Não achei a coluna "descricao" na planilha');
-  const substituir = confirm('Substituir as páginas de produtos atuais pela planilha?\n(OK = substituir, Cancelar = adicionar no fim)');
+  const temExemplos = state.paginas.some(p=>p.faixas?.some(f=>f.produtos.some(x=>x.exemplo)));
+  const substituir = temExemplos ? false : confirm('Substituir as páginas de produtos atuais pela planilha?\n(OK = substituir, Cancelar = adicionar no fim)');
   const capas = state.paginas.filter(p=>p.tipo==='capa');
   const novas=[]; const porPag={};
   linhas.forEach(l=>{ const g=k=>mapa[k]?String(l[mapa[k]]).trim():'';
     if(!g('descricao')) return;
     const pkey = g('pagina')||'1'; const fnome = g('fornecedor')||'Fornecedor';
     let pg = porPag[pkey]; if(!pg){ pg = porPag[pkey] = {id:uid(), tipo:'produtos', faixas:[]}; novas.push(pg); }
-    let fx = pg.faixas.find(f=>f.fornecedor===fnome); if(!fx){ fx=faixaDoModelo(fnome); pg.faixas.push(fx); }
+    let fx = pg.faixas.find(f=>f.fornecedor===fnome); if(!fx){ fx=faixaDoModelo(fnome); fx.produtos=[]; pg.faixas.push(fx); }
     const base={preco:g('preco'), preco2:g('preco2'), leveTotal:g('leveTotal')};
     fx.produtos.push({...novoProduto(), codigo:g('codigo'), nome:g('descricao'), tipo:tipoDe(g('tipo'), base),
       preco:g('preco'), preco2:g('preco2'), leveQtd:g('leveQtd'), leveTotal:g('leveTotal'), obs:g('obs'),
@@ -269,7 +271,14 @@ $('#inPlanilha').addEventListener('change', async e=>{
   // reaproveita fundo/logo/cor de faixas com o mesmo fornecedor
   const antigas = {}; state.paginas.forEach(p=>p.faixas?.forEach(f=>antigas[f.fornecedor]=f));
   novas.forEach(p=>p.faixas.forEach(f=>{ const a=antigas[f.fornecedor]; if(a){ f.fundo=a.fundo; f.logo=a.logo; f.corFundo=a.corFundo; f.corBalao=a.corBalao; f.lado=a.lado; } }));
-  state.paginas = substituir ? [...capas, ...novas] : [...state.paginas, ...novas];
+  // se já existem faixas com produtos de exemplo do mesmo fornecedor, preenche nelas
+  const restantes=[];
+  novas.forEach(np=>{ const sobra={...np, faixas:[]};
+    np.faixas.forEach(nf=>{ const alvo=state.paginas.flatMap(p=>p.faixas||[]).find(f=>f.fornecedor===nf.fornecedor && f.produtos.some(x=>x.exemplo));
+      if(alvo){ alvo.produtos=nf.produtos; } else sobra.faixas.push(nf); });
+    if(sobra.faixas.length) restantes.push(sobra); });
+  if(restantes.length<novas.length){ state.paginas=[...state.paginas, ...restantes]; }
+  else state.paginas = substituir ? [...capas, ...novas] : [...state.paginas, ...novas];
   sel={p:0,f:null,x:null}; e.target.value=''; mudou();
   aviso(`${linhas.length} linhas importadas em ${novas.length} páginas`);
 });

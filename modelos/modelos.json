@@ -1,9 +1,545 @@
 {
-  "faixas": [
-    {"fornecedor": "Exemplo Vermelho", "fundo": "", "logo": "", "corFundo": "#c4161c", "corBalao": "vermelho", "lado": "esq"},
-    {"fornecedor": "Exemplo Azul", "fundo": "", "logo": "", "corFundo": "#1d3f94", "corBalao": "azul", "lado": "dir"}
-  ],
-  "paginas": [
-    {"nome": "Exemplo: 2 faixas", "faixas": ["Exemplo Vermelho", "Exemplo Azul"]}
-  ]
+ "faixas": [
+  {
+   "fornecedor": "Frinni",
+   "qtd": 8,
+   "corBalao": "vermelho",
+   "corFundo": "#b3141c",
+   "lado": "esq",
+   "tipo": "depor",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Venturelli",
+   "qtd": 3,
+   "corBalao": "azul",
+   "corFundo": "#1d3f94",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Rosaves",
+   "qtd": 4,
+   "corBalao": "vermelho",
+   "corFundo": "#b03a1e",
+   "lado": "esq",
+   "tipo": "depor",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "SulBeef",
+   "qtd": 4,
+   "corBalao": "vermelho",
+   "corFundo": "#a0161c",
+   "lado": "dir",
+   "tipo": "depor",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Limpeza 1",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#2196f3",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Limpeza 2",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#2196f3",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Limpeza 3",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#2196f3",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Limpeza 4",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#2196f3",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Fugini",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#d71920",
+   "lado": "esq",
+   "tipo": "leve",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Heinz",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#c8102e",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Parati",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#f5a300",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Marpa",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#c4161c",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Piracanjuba",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#c8102e",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "3 Corações",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#f2a900",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Doces Léo",
+   "qtd": 1,
+   "corBalao": "verde",
+   "corFundo": "#3b6b2a",
+   "lado": "esq",
+   "tipo": "leve",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Basilar",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#c4161c",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Leão",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#e8701a",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Yoki",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#f2c200",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Castelo",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#7fae3a",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Kinino",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#ffd200",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Diza",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#1f2a1a",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Melaré",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#6b4423",
+   "lado": "esq",
+   "tipo": "leve",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Sadia",
+   "qtd": 5,
+   "corBalao": "verde",
+   "corFundo": "#f2b705",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Chef Chips",
+   "qtd": 5,
+   "corBalao": "vermelho",
+   "corFundo": "#9b1b1b",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Mars",
+   "qtd": 5,
+   "corBalao": "preto",
+   "corFundo": "#4a2a1a",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Fini",
+   "qtd": 5,
+   "corBalao": "rosa",
+   "corFundo": "#d98aa0",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Elma Chips",
+   "qtd": 5,
+   "corBalao": "azulclaro",
+   "corFundo": "#1e9ad6",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Danone",
+   "qtd": 5,
+   "corBalao": "azulclaro",
+   "corFundo": "#3bb4e0",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Só Pesca",
+   "qtd": 4,
+   "corBalao": "azul",
+   "corFundo": "#1d2f6b",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Seara",
+   "qtd": 5,
+   "corBalao": "vermelho",
+   "corFundo": "#3a1a14",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Perdigão",
+   "qtd": 5,
+   "corBalao": "vermelho",
+   "corFundo": "#d71920",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Nestlé Sorvetes",
+   "qtd": 1,
+   "corBalao": "azulclaro",
+   "corFundo": "#5bc0de",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Porto Alegre",
+   "qtd": 5,
+   "corBalao": "verde",
+   "corFundo": "#e8dcc0",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Frutap",
+   "qtd": 5,
+   "corBalao": "vermelho",
+   "corFundo": "#1d4fa0",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Sorocaba Refrescos",
+   "qtd": 5,
+   "corBalao": "vermelho",
+   "corFundo": "#b3141c",
+   "lado": "esq",
+   "tipo": "depor",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Mili",
+   "qtd": 2,
+   "corBalao": "azulclaro",
+   "corFundo": "#1d3f94",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Colgate",
+   "qtd": 4,
+   "corBalao": "verde",
+   "corFundo": "#e3121a",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Damapel",
+   "qtd": 3,
+   "corBalao": "marrom",
+   "corFundo": "#e8b84a",
+   "lado": "esq",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Suzano",
+   "qtd": 3,
+   "corBalao": "verde",
+   "corFundo": "#00d26a",
+   "lado": "dir",
+   "tipo": "cooperado",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Cerveja 1",
+   "qtd": 4,
+   "corBalao": "marrom",
+   "corFundo": "#f2b01e",
+   "lado": "esq",
+   "tipo": "depor",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Cerveja 2",
+   "qtd": 4,
+   "corBalao": "marrom",
+   "corFundo": "#f2b01e",
+   "lado": "esq",
+   "tipo": "depor",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Cerveja 3",
+   "qtd": 4,
+   "corBalao": "marrom",
+   "corFundo": "#f2b01e",
+   "lado": "esq",
+   "tipo": "depor",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Cerveja 4",
+   "qtd": 4,
+   "corBalao": "marrom",
+   "corFundo": "#f2b01e",
+   "lado": "esq",
+   "tipo": "depor",
+   "fundo": "",
+   "logo": ""
+  },
+  {
+   "fornecedor": "Cerveja 5",
+   "qtd": 4,
+   "corBalao": "marrom",
+   "corFundo": "#f2b01e",
+   "lado": "esq",
+   "tipo": "depor",
+   "fundo": "",
+   "logo": ""
+  }
+ ],
+ "paginas": [
+  {
+   "nome": "01 Frinni, Venturelli, Rosaves, SulBeef",
+   "faixas": [
+    "Frinni",
+    "Venturelli",
+    "Rosaves",
+    "SulBeef"
+   ]
+  },
+  {
+   "nome": "02 Limpeza & Qualidade",
+   "faixas": [
+    "Limpeza 1",
+    "Limpeza 2",
+    "Limpeza 3",
+    "Limpeza 4"
+   ]
+  },
+  {
+   "nome": "03 Fugini, Heinz, Parati, Marpa",
+   "faixas": [
+    "Fugini",
+    "Heinz",
+    "Parati",
+    "Marpa"
+   ]
+  },
+  {
+   "nome": "04 Piracanjuba, 3 Corações, Doces Léo, Basilar",
+   "faixas": [
+    "Piracanjuba",
+    "3 Corações",
+    "Doces Léo",
+    "Basilar"
+   ]
+  },
+  {
+   "nome": "05 Leão, Yoki, Castelo",
+   "faixas": [
+    "Leão",
+    "Yoki",
+    "Castelo"
+   ]
+  },
+  {
+   "nome": "06 Kinino, Diza, Melaré, Sadia",
+   "faixas": [
+    "Kinino",
+    "Diza",
+    "Melaré",
+    "Sadia"
+   ]
+  },
+  {
+   "nome": "07 Chef Chips, Mars, Fini, Elma Chips",
+   "faixas": [
+    "Chef Chips",
+    "Mars",
+    "Fini",
+    "Elma Chips"
+   ]
+  },
+  {
+   "nome": "08 Danone, Só Pesca, Seara, Perdigão",
+   "faixas": [
+    "Danone",
+    "Só Pesca",
+    "Seara",
+    "Perdigão"
+   ]
+  },
+  {
+   "nome": "09 Nestlé, Porto Alegre, Frutap, Sorocaba Refrescos",
+   "faixas": [
+    "Nestlé Sorvetes",
+    "Porto Alegre",
+    "Frutap",
+    "Sorocaba Refrescos"
+   ]
+  },
+  {
+   "nome": "10 Mili, Colgate, Damapel, Suzano",
+   "faixas": [
+    "Mili",
+    "Colgate",
+    "Damapel",
+    "Suzano"
+   ]
+  },
+  {
+   "nome": "11 Dia Internacional da Cerveja",
+   "faixas": [
+    "Cerveja 1",
+    "Cerveja 2",
+    "Cerveja 3",
+    "Cerveja 4",
+    "Cerveja 5"
+   ]
+  }
+ ]
 }
