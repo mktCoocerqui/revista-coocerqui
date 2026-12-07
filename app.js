@@ -131,7 +131,7 @@ function renderPainel(){
     $('#edPagina').innerHTML = `<h3>Capa</h3><label>Imagem da capa (A4)<input type="file" accept="image/*" data-up="capa"></label>`;
   } else {
     $('#edPagina').innerHTML = `<div class="linha-titulo"><h3>Faixas da página ${sel.p+1}</h3><button class="mini" id="btAddFaixa">+ Faixa</button></div>
-      <ol class="lista">${pg.faixas.map((f,i)=>`<li class="${i===sel.f?'ativo':''}" data-faixa="${i}"><span>${esc(f.fornecedor)} (${f.produtos.length})</span>
+      <ol class="lista">${pg.faixas.map((f,i)=>`<li class="${i===sel.f?'ativo':''}" data-faixa="${i}" draggable="true" title="Arraste para mudar a ordem"><span>⠿ ${esc(f.fornecedor)} (${f.produtos.length})</span>
       <span><button class="mini" data-fa="cima">↑</button><button class="mini" data-fa="baixo">↓</button><button class="mini perigo" data-fa="del">✕</button></span></li>`).join('')}</ol>`;
   }
   if(pg.tipo!=='capa') $('#edPagina').innerHTML += `<label>Exportar esta página como modelo<button class="mini" id="btExpModelo" style="width:100%;margin:3px 0 0">⬇ Baixar modelo (.zip)</button></label>`;
@@ -185,8 +185,8 @@ painel.addEventListener('click', e=>{
   const lf=b.closest('[data-faixa]');
   if(lf){ const i=+lf.dataset.faixa, a=b.dataset.fa, L=pg.faixas;
     if(a==='del'){ if(confirm('Apagar esta faixa?')){ L.splice(i,1); sel.f=null; } }
-    else if(a==='cima'&&i>0){ [L[i-1],L[i]]=[L[i],L[i-1]]; sel.f=i-1; }
-    else if(a==='baixo'&&i<L.length-1){ [L[i+1],L[i]]=[L[i],L[i+1]]; sel.f=i+1; }
+    else if(a==='cima') return reordenarFaixa(pg,i,i-1);
+    else if(a==='baixo') return reordenarFaixa(pg,i,i+1);
     else if(!a){ sel.f=i; sel.x=null; }
     return mudou();
   }
@@ -206,6 +206,11 @@ painel.addEventListener('click', e=>{
   if(b.id==='btTiraFoto'){ pg.faixas[sel.f].produtos[sel.x].foto=null; mudou(); }
   if(b.id==='btTiraFundo'){ const f=pg.faixas[sel.f]; f.fundo=null; f.logo=null; mudou(); }
 });
+let arrastandoFaixa=null;
+painel.addEventListener('dragstart', e=>{ const li=e.target.closest('[data-faixa]'); if(li){ arrastandoFaixa=+li.dataset.faixa; e.dataTransfer.effectAllowed='move'; } });
+painel.addEventListener('dragover', e=>{ const li=e.target.closest('[data-faixa]'); if(li && arrastandoFaixa!=null){ e.preventDefault(); document.querySelectorAll('[data-faixa]').forEach(x=>x.classList.toggle('alvo',x===li)); } });
+painel.addEventListener('drop', e=>{ const li=e.target.closest('[data-faixa]'); if(li && arrastandoFaixa!=null){ e.preventDefault(); const de=arrastandoFaixa; arrastandoFaixa=null; reordenarFaixa(state.paginas[sel.p], de, +li.dataset.faixa); } });
+painel.addEventListener('dragend', ()=>{ arrastandoFaixa=null; document.querySelectorAll('.alvo').forEach(x=>x.classList.remove('alvo')); });
 painel.addEventListener('input', e=>{
   const t=e.target; const pg=state.paginas[sel.p];
   if(t.id==='inValidade'){ state.validade=t.value; salvarLocal(); renderPaginasSo(); return; }
@@ -242,6 +247,19 @@ function abrirGaleriaFaixas(){
   g.querySelector('.grade-modelos').innerHTML = `<button class="cartao-modelo cartao-faixa" data-fx="-1"><div class="sem-previa faixa-previa">+ Faixa em branco</div><span>Faixa em branco</span></button>` +
     modelos.faixas.map((m,i)=>`<button class="cartao-modelo cartao-faixa" data-fx="${i}">${m.faixaImg?`<img src="modelos/${m.faixaImg}" loading="lazy">`:'<div class="sem-previa faixa-previa">sem prévia</div>'}<span>${esc(m.fornecedor)} (${m.qtd||0})</span></button>`).join('');
   g.classList.add('on'); }
+function paraCheia(f){
+  if(f.cheia) return;
+  const alt=f.alturaFaixa||280; const top = f.tira ? f.tira[0] : Math.max(0,(f.rect?.[1]||0)-20);
+  f.cheia=true; f.rect=[0,top,794,alt]; if(!f.fundoFaixa){ f.fundoFaixa=''; f.cardRel=[3,6,94,88]; }
+}
+function reordenarFaixa(pg, de, para){
+  if(para<0 || para>=pg.faixas.length || de===para) return;
+  if(pg.fundo){ pg.faixas.forEach(paraCheia); pg.faixas.sort((a,b)=>a.rect[1]-b.rect[1]); }
+  const [f]=pg.faixas.splice(de,1); pg.faixas.splice(para,0,f);
+  if(pg.fundo){ let y=Math.min(...pg.faixas.map(x=>x.rect[1]));
+    pg.faixas.forEach(x=>{ const h=x.alturaFaixa?Math.round(x.rect[2]*x.alturaFaixa/794):x.rect[3]; x.rect[1]=y; y+=h; }); }
+  sel.f=para; sel.x=null; mudou();
+}
 function trocarFaixa(i){
   const pg=state.paginas[sel.p]; const velha=pg.faixas[sel.f]; if(!velha) return;
   const nova = i<0 ? novaFaixa() : faixaDoModelo(modelos.faixas[i].fornecedor);

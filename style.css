@@ -111,3 +111,6 @@ input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid
 
 .faixa.com-img{flex:0 0 auto}
 .faixas{overflow:hidden}
+
+.lista li[draggable]{cursor:grab}
+.lista li.alvo{outline:2px dashed #ffd400}
