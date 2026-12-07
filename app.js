@@ -278,7 +278,7 @@ function adicionarFaixa(i){
   if(pg.fundo){ const ys=pg.faixas.filter(x=>x.rect).map(x=>x.rect[1]+x.rect[3]); const alt=f.alturaFaixa||280; const y=Math.max(0,Math.min(1123-alt, ys.length?Math.max(...ys)+8:20));
     f.cheia=true; f.rect=[0,y,794,alt]; if(!f.fundoFaixa){ f.fundoFaixa=''; f.cardRel=[3,6,94,88]; } }
   pg.faixas.push(f); sel.f=pg.faixas.length-1; sel.x=null; mudou();
-  if(pg.fundo) aviso('Faixa adicionada: ligue o ✋ Mover para posicionar');
+  if(pg.fundo) aviso('Faixa adicionada: ligue o ✏️ Editar para posicionar');
 }
 $('#galeria').addEventListener('click', e=>{
   const g=$('#galeria'); const cf=e.target.closest('.cartao-faixa');
@@ -393,7 +393,7 @@ $('#btPng').onclick=async()=>{
 
 /* ---------- modo mover: arrastar cards/produtos, redimensionar card, escala da foto ---------- */
 let mover=false;
-$('#btMover').onclick=()=>{ mover=!mover; document.body.classList.toggle('modo-mover',mover); $('#btMover').textContent = mover?'✋ Mover: LIGADO':'✋ Mover'; };
+$('#btMover').onclick=()=>{ mover=!mover; document.body.classList.toggle('modo-mover',mover); $('#btMover').textContent = mover?'✏️ Editar: LIGADO':'✏️ Editar'; };
 let arr=null;
 $('#palco').addEventListener('pointerdown', e=>{
   document.activeElement?.blur?.();
