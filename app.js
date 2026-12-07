@@ -246,7 +246,7 @@ $('#btAddCapa').onclick=()=>{ state.paginas.push({id:uid(),tipo:'capa',capa:null
 $('#btAddModelo').onclick=()=>{
   if(!modelos.paginas.length) return aviso('Nenhuma página pronta na biblioteca ainda');
   const g=$('#galeria'); g.dataset.modo='pagina'; g.querySelector('h3').textContent='Escolha uma página pronta'; g.querySelector('.grade-modelos').innerHTML = `<div role="button" tabindex="0" class="cartao-modelo cartao-subir"><div class="sem-previa subir-previa">⬆<br>Subir páginas novas</div><span>Enviar uma ou várias imagens</span></div>` +
-    minhasPaginas.map(m=>`<div role="button" tabindex="0" class="cartao-modelo cartao-minha" data-minha="${m.id}"><img src="${m.previa}"><span class="nome-pg">${esc(m.nome)}</span><small class="tag-env">(enviada)</small><i class="editar-nome" data-renomear="minha:${m.id}" title="Renomear">✏️</i><i class="apagar-minha" data-apagar="${m.id}" title="Remover da galeria">✕</i></div>`).join('') +
+    minhasPaginas.map(m=>`<div role="button" tabindex="0" class="cartao-modelo cartao-minha" data-minha="${m.id}"><img src="${m.previa}"><span class="nome-pg">${esc(m.nome)}</span><small class="tag-env">(enviada)</small><i class="editar-nome" data-renomear="minha:${m.id}" title="Renomear">✏️</i><i class="ler-nomes" data-lernomes="${m.id}" title="Ler o nome dos fornecedores">🔎</i><i class="apagar-minha" data-apagar="${m.id}" title="Remover da galeria">✕</i></div>`).join('') +
     modelos.paginas.map((m,i)=>`<div role="button" tabindex="0" class="cartao-modelo" data-m="${i}">
     ${m.previa?`<img src="modelos/${m.previa}" loading="lazy">`:'<div class="sem-previa">sem prévia</div>'}<span class="nome-pg">${esc(nomeBib(m,i))}</span><i class="editar-nome" data-renomear="bib:${i}" title="Renomear">✏️</i></div>`).join('');
   g.classList.add('on'); };
@@ -288,7 +288,7 @@ function adicionarFaixa(i){
   pg.faixas.push(f); sel.f=pg.faixas.length-1; sel.x=null; mudou();
   if(pg.fundo) aviso('Faixa adicionada: ligue o ✏️ Editar para posicionar');
 }
-$('#galeria').addEventListener('click', e=>{
+$('#galeria').addEventListener('click', async e=>{
   const g=$('#galeria');
   if(e.target.closest('.input-nome')){ e.stopPropagation(); return; }
   const rn=e.target.closest('[data-renomear]');
@@ -301,6 +301,13 @@ $('#galeria').addEventListener('click', e=>{
       aviso('Nome alterado'); };
     inp.addEventListener('keydown',ev=>{ ev.stopPropagation(); if(ev.key==='Enter') inp.blur(); if(ev.key==='Escape'){ inp.value=span.textContent; inp.blur(); } });
     inp.addEventListener('blur',salvar,{once:true}); return; }
+  const ln=e.target.closest('[data-lernomes]');
+  if(ln){ e.stopPropagation(); const p=minhasPaginas.find(x=>x.id===ln.dataset.lernomes); const span=ln.closest('.cartao-modelo').querySelector('.nome-pg');
+    span.textContent='Lendo fornecedores…';
+    for(const [i,f] of p.faixas.entries()){ const im=await carregarImg(f.faixaImg); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0);
+      const rec=await reconhecerFornecedor(c,f.cardRel); if(rec){ f.fornecedor=rec.nome; f.reconhecido=rec.como; } }
+    const nomes=p.faixas.filter(f=>f.reconhecido).map(f=>f.fornecedor); if(nomes.length) p.nome=nomes.join(', ');
+    span.textContent=p.nome; await DB.salvar(p); aviso(nomes.length?'Fornecedores lidos: confira e ajuste no ✏️ se precisar':'Não consegui ler os nomes dessa página'); return; }
   const ap=e.target.closest('[data-apagar]');
   if(ap){ e.stopPropagation(); if(confirm('Remover esta página da galeria?')){ DB.apagar(ap.dataset.apagar); minhasPaginas=minhasPaginas.filter(m=>m.id!==ap.dataset.apagar); ap.closest('.cartao-minha').remove(); } return; }
   if(e.target.closest('.cartao-subir')){ $('#inPaginaNova').click(); return; }
@@ -376,6 +383,40 @@ async function hashPixels(img){
   const cab=new TextEncoder().encode(`${c.width}x${c.height}:`); const tudo=new Uint8Array(cab.length+px.length); tudo.set(cab); tudo.set(px,cab.length);
   const h=await crypto.subtle.digest('SHA-256',tudo); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
+/* ---------- reconhecer o fornecedor de cada faixa ---------- */
+const ASS_W=64, ASS_H=24;
+function assinatura(img, cardRel, sx=0, sy=0, sw=img.width||img.naturalWidth, sh=img.height||img.naturalHeight){
+  const c=document.createElement('canvas'); c.width=ASS_W; c.height=ASS_H; const x=c.getContext('2d',{willReadFrequently:true});
+  x.drawImage(img,sx,sy,sw,sh,0,0,ASS_W,ASS_H);
+  if(cardRel){ x.fillStyle='#808080'; x.fillRect(cardRel[0]/100*ASS_W-1, cardRel[1]/100*ASS_H-1, cardRel[2]/100*ASS_W+2, cardRel[3]/100*ASS_H+2); }
+  return x.getImageData(0,0,ASS_W,ASS_H).data;
+}
+function distancia(a,b){ let t=0; for(let i=0;i<a.length;i+=4) t+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]); return t/(a.length/4*3); }
+let assBib=null; const cacheAprendidas=new Map();
+// faixas que você já nomeou (páginas enviadas e faixas na revista) também servem de referência
+async function assinaturasAprendidas(){
+  const fontes=[]; minhasPaginas.forEach(p=>p.faixas.forEach(f=>fontes.push({nome:f.fornecedor,img:f.faixaImg,rel:f.cardRel})));
+  state.paginas.forEach(p=>(p.faixas||[]).forEach(f=>{ if(f.fundoFaixa) fontes.push({nome:f.fornecedor,img:f.fundoFaixa,rel:f.cardRel}); }));
+  const out=[];
+  for(const f of fontes){ if(!f.img||!f.rel||/^Faixa \d+$/.test(f.nome)||f.img.startsWith('modelos/')) continue;
+    const k=f.img.length+':'+f.img.slice(-64); let ass=cacheAprendidas.get(k);
+    if(!ass){ try{ ass=assinatura(await carregarImg(f.img), f.rel); cacheAprendidas.set(k,ass); }catch(e){ continue; } }
+    out.push({nome:f.nome, ass}); }
+  return out;
+}
+async function assinaturasBiblioteca(){
+  if(assBib) return assBib; assBib=[];
+  for(const f of modelos.faixas){ if(!f.faixaImg) continue;
+    try{ const im=await carregarImg('modelos/'+f.faixaImg); assBib.push({nome:f.fornecedor, ass:assinatura(im,f.cardRel)}); }catch(e){} }
+  return assBib;
+}
+async function reconhecerFornecedor(stripCanvas, cardRel){
+  const bib=[...await assinaturasBiblioteca(), ...await assinaturasAprendidas()]; const a=assinatura(stripCanvas,cardRel);
+  let melhor=null; for(const b of bib){ const d=distancia(a,b.ass); if(!melhor||d<melhor.d) melhor={d,nome:b.nome}; }
+  if(melhor && melhor.d<22) return {nome:melhor.nome, como:'imagem'};
+  return null;
+}
+
 async function subirPaginaNova(file, lote=false, naRevista=true){
   aviso('Analisando a página…');
   const img=await carregarImg(await lerArquivo(file));
@@ -388,13 +429,18 @@ async function subirPaginaNova(file, lote=false, naRevista=true){
   ctx.drawImage(img,0,0,794,1123);
   const rects=detectarCards(ctx);
   const fundo=cv.toDataURL('image/jpeg',0.92);
-  const faixas=rects.map((r,i)=>{
+  const faixas=[];
+  for(const [i,r] of rects.entries()){
     const top = i===0?0:Math.round((rects[i-1][1]+rects[i-1][3]+r[1])/2), bot = i===rects.length-1?1123:Math.round((r[1]+r[3]+rects[i+1][1])/2);
     const c2=document.createElement('canvas'); c2.width=794; c2.height=bot-top; c2.getContext('2d').drawImage(cv,0,top,794,bot-top,0,0,794,bot-top);
-    return {fornecedor:`Faixa ${i+1}`, qtd:4, corBalao:'verde', tipo:'cooperado', rect:r, tira:[top,bot-top],
-      faixaImg:c2.toDataURL('image/jpeg',0.9), alturaFaixa:bot-top, cardRel:[+(r[0]/7.94).toFixed(2), +((r[1]-top)/(bot-top)*100).toFixed(2), +(r[2]/7.94).toFixed(2), +(r[3]/(bot-top)*100).toFixed(2)]};
-  });
-  const nome=file.name.replace(/\.[^.]+$/,'');
+    const cardRel=[+(r[0]/7.94).toFixed(2), +((r[1]-top)/(bot-top)*100).toFixed(2), +(r[2]/7.94).toFixed(2), +(r[3]/(bot-top)*100).toFixed(2)];
+    aviso(`Lendo o fornecedor da faixa ${i+1} de ${rects.length}…`);
+    const rec=await reconhecerFornecedor(c2, cardRel);
+    faixas.push({fornecedor: rec?.nome || `Faixa ${i+1}`, reconhecido: rec?.como||null, qtd:4, corBalao:'verde', tipo:'cooperado', rect:r, tira:[top,bot-top],
+      faixaImg:c2.toDataURL('image/jpeg',0.9), alturaFaixa:bot-top, cardRel});
+  }
+  const nomesFx=faixas.filter(f=>f.reconhecido).map(f=>f.fornecedor);
+  const nome= nomesFx.length ? nomesFx.join(', ') : file.name.replace(/\.[^.]+$/,'');
   const pag={id:uid(), nome, fundo, previa:fundo, faixas, hash, hashArquivo:hArq};
   await DB.salvar(pag); minhasPaginas.push(pag);
   if(!naRevista) return true;
