@@ -338,6 +338,11 @@ const DB={ abrir(){ return new Promise((ok,erro)=>{ const r=indexedDB.open('revi
 let minhasPaginas=[];
 DB.todas().then(l=>minhasPaginas=l).catch(()=>{});
 
+function perguntar(texto, opcoes){
+  return new Promise(ok=>{ const m=$('#pergunta'); m.querySelector('.p-texto').textContent=texto;
+    m.querySelector('.p-botoes').innerHTML = opcoes.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('') + '<button data-v="" class="p-cancelar">Cancelar</button>';
+    m.classList.add('on'); m.onclick=e=>{ const b=e.target.closest('button'); if(!b) return; m.classList.remove('on'); ok(b.dataset.v||null); }; });
+}
 function carregarImg(url){ return new Promise((ok,erro)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=erro; i.src=url; }); }
 // acha os cards brancos da página (mesma lógica usada nas páginas da biblioteca)
 function detectarCards(ctx){
@@ -358,7 +363,7 @@ async function hashPixels(img){
   const cab=new TextEncoder().encode(`${c.width}x${c.height}:`); const tudo=new Uint8Array(cab.length+px.length); tudo.set(cab); tudo.set(px,cab.length);
   const h=await crypto.subtle.digest('SHA-256',tudo); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
-async function subirPaginaNova(file, lote=false){
+async function subirPaginaNova(file, lote=false, naRevista=true){
   aviso('Analisando a página…');
   const img=await carregarImg(await lerArquivo(file));
   const hash=await hashPixels(img);
@@ -379,6 +384,7 @@ async function subirPaginaNova(file, lote=false){
   const nome=file.name.replace(/\.[^.]+$/,'');
   const pag={id:uid(), nome, fundo, previa:fundo, faixas, hash, hashArquivo:hArq};
   await DB.salvar(pag); minhasPaginas.push(pag);
+  if(!naRevista) return true;
   if(!lote) aviso(rects.length? `${rects.length} cards encontrados em "${nome}"` : 'Nenhum card branco encontrado: a página entra só com o fundo');
   usarPaginaEnviada(pag); return true;
 }
@@ -529,12 +535,17 @@ $('#inFaixaNova').addEventListener('change', async e=>{
 
 $('#inPaginaNova').addEventListener('change', async e=>{
   const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,'pt',{numeric:true})); e.target.value=''; if(!fs.length) return; $('#galeria').classList.remove('on');
+  const destino = await perguntar(fs.length>1?`O que fazer com estas ${fs.length} páginas?`:'O que fazer com esta página?',
+    [['exemplos','📁 Só guardar nos exemplos'],['revista','📰 Guardar e colocar na revista']]);
+  if(!destino) return aviso('Envio cancelado');
+  const naRevista = destino==='revista';
   let ok=0, erros=[];
   for(const [i,f] of fs.entries()){
     if(fs.length>1) aviso(`Subindo página ${i+1} de ${fs.length}…`);
-    try{ if(await subirPaginaNova(f, fs.length>1)) ok++; }catch(err){ console.error(err); erros.push(f.name); }
+    try{ if(await subirPaginaNova(f, fs.length>1, naRevista)) ok++; }catch(err){ console.error(err); erros.push(f.name); }
   }
-  if(fs.length>1) aviso(`${ok} de ${fs.length} páginas adicionadas` + (erros.length?` · não consegui ler: ${erros.join(', ')}`:''));
+  if(!naRevista) aviso(`${ok} de ${fs.length} página(s) guardada(s) nos exemplos (+ Pronta)` + (erros.length?` · não consegui ler: ${erros.join(', ')}`:''));
+  else if(fs.length>1) aviso(`${ok} de ${fs.length} páginas adicionadas` + (erros.length?` · não consegui ler: ${erros.join(', ')}`:''));
 });
 
 registrar();
