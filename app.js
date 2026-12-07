@@ -245,15 +245,15 @@ function renderPaginasSo(){ const painelHTML=null; const ativo=document.activeEl
 $('#btAddCapa').onclick=()=>{ state.paginas.push({id:uid(),tipo:'capa',capa:null,faixas:[]}); sel={p:state.paginas.length-1,f:null,x:null}; mudou(); };
 $('#btAddModelo').onclick=()=>{
   if(!modelos.paginas.length) return aviso('Nenhuma página pronta na biblioteca ainda');
-  const g=$('#galeria'); g.dataset.modo='pagina'; g.querySelector('h3').textContent='Escolha uma página pronta'; g.querySelector('.grade-modelos').innerHTML = `<button class="cartao-modelo cartao-subir"><div class="sem-previa subir-previa">⬆<br>Subir páginas novas</div><span>Enviar uma ou várias imagens</span></button>` +
-    minhasPaginas.map(m=>`<button class="cartao-modelo cartao-minha" data-minha="${m.id}"><img src="${m.previa}"><span>${esc(m.nome)} <small>(enviada)</small></span><i class="apagar-minha" data-apagar="${m.id}" title="Remover da galeria">✕</i></button>`).join('') +
-    modelos.paginas.map((m,i)=>`<button class="cartao-modelo" data-m="${i}">
-    ${m.previa?`<img src="modelos/${m.previa}" loading="lazy">`:'<div class="sem-previa">sem prévia</div>'}<span>${esc(m.nome)}</span></button>`).join('');
+  const g=$('#galeria'); g.dataset.modo='pagina'; g.querySelector('h3').textContent='Escolha uma página pronta'; g.querySelector('.grade-modelos').innerHTML = `<div role="button" tabindex="0" class="cartao-modelo cartao-subir"><div class="sem-previa subir-previa">⬆<br>Subir páginas novas</div><span>Enviar uma ou várias imagens</span></div>` +
+    minhasPaginas.map(m=>`<div role="button" tabindex="0" class="cartao-modelo cartao-minha" data-minha="${m.id}"><img src="${m.previa}"><span class="nome-pg">${esc(m.nome)}</span><small class="tag-env">(enviada)</small><i class="editar-nome" data-renomear="minha:${m.id}" title="Renomear">✏️</i><i class="apagar-minha" data-apagar="${m.id}" title="Remover da galeria">✕</i></div>`).join('') +
+    modelos.paginas.map((m,i)=>`<div role="button" tabindex="0" class="cartao-modelo" data-m="${i}">
+    ${m.previa?`<img src="modelos/${m.previa}" loading="lazy">`:'<div class="sem-previa">sem prévia</div>'}<span class="nome-pg">${esc(nomeBib(m,i))}</span><i class="editar-nome" data-renomear="bib:${i}" title="Renomear">✏️</i></div>`).join('');
   g.classList.add('on'); };
 function abrirGaleriaFaixas(){
   const g=$('#galeria'); g.dataset.modo='faixa'; g.querySelector('h3').textContent='Escolha uma faixa';
-  g.querySelector('.grade-modelos').innerHTML = `<button class="cartao-modelo cartao-faixa" data-fx="-1"><div class="sem-previa faixa-previa">+ Faixa em branco</div><span>Faixa em branco</span></button>` +
-    modelos.faixas.map((m,i)=>`<button class="cartao-modelo cartao-faixa" data-fx="${i}">${m.faixaImg?`<img src="modelos/${m.faixaImg}" loading="lazy">`:'<div class="sem-previa faixa-previa">sem prévia</div>'}<span>${esc(m.fornecedor)} (${m.qtd||0})</span></button>`).join('');
+  g.querySelector('.grade-modelos').innerHTML = `<div role="button" tabindex="0" class="cartao-modelo cartao-faixa" data-fx="-1"><div class="sem-previa faixa-previa">+ Faixa em branco</div><span>Faixa em branco</span></div>` +
+    modelos.faixas.map((m,i)=>`<div role="button" tabindex="0" class="cartao-modelo cartao-faixa" data-fx="${i}">${m.faixaImg?`<img src="modelos/${m.faixaImg}" loading="lazy">`:'<div class="sem-previa faixa-previa">sem prévia</div>'}<span>${esc(m.fornecedor)} (${m.qtd||0})</span></div>`).join('');
   g.classList.add('on'); }
 function paraCheia(f){
   if(f.cheia) return;
@@ -290,6 +290,17 @@ function adicionarFaixa(i){
 }
 $('#galeria').addEventListener('click', e=>{
   const g=$('#galeria');
+  if(e.target.closest('.input-nome')){ e.stopPropagation(); return; }
+  const rn=e.target.closest('[data-renomear]');
+  if(rn){ e.stopPropagation(); const cartao=rn.closest('.cartao-modelo'); const span=cartao.querySelector('.nome-pg');
+    const inp=document.createElement('input'); inp.className='input-nome'; inp.value=span.textContent; span.replaceWith(inp); inp.focus(); inp.select();
+    const salvar=async()=>{ const nome=inp.value.trim()||span.textContent; span.textContent=nome; inp.replaceWith(span);
+      const [tipo,id]=rn.dataset.renomear.split(':');
+      if(tipo==='minha'){ const p=minhasPaginas.find(x=>x.id===id); p.nome=nome; await DB.salvar(p); }
+      else { const m=modelos.paginas[+id]; nomesBib[m.hash||id]=nome; try{ localStorage.setItem('revistaNomesBib',JSON.stringify(nomesBib)); }catch(e){} }
+      aviso('Nome alterado'); };
+    inp.addEventListener('keydown',ev=>{ ev.stopPropagation(); if(ev.key==='Enter') inp.blur(); if(ev.key==='Escape'){ inp.value=span.textContent; inp.blur(); } });
+    inp.addEventListener('blur',salvar,{once:true}); return; }
   const ap=e.target.closest('[data-apagar]');
   if(ap){ e.stopPropagation(); if(confirm('Remover esta página da galeria?')){ DB.apagar(ap.dataset.apagar); minhasPaginas=minhasPaginas.filter(m=>m.id!==ap.dataset.apagar); ap.closest('.cartao-minha').remove(); } return; }
   if(e.target.closest('.cartao-subir')){ $('#inPaginaNova').click(); return; }
@@ -336,6 +347,8 @@ const DB={ abrir(){ return new Promise((ok,erro)=>{ const r=indexedDB.open('revi
   async salvar(p){ const db=await this.abrir(); return new Promise(ok=>{ const t=db.transaction('paginas','readwrite'); t.objectStore('paginas').put(p); t.oncomplete=ok; }); },
   async apagar(id){ const db=await this.abrir(); return new Promise(ok=>{ const t=db.transaction('paginas','readwrite'); t.objectStore('paginas').delete(id); t.oncomplete=ok; }); } };
 let minhasPaginas=[];
+let nomesBib={}; try{ nomesBib=JSON.parse(localStorage.getItem('revistaNomesBib')||'{}'); }catch(e){}
+const nomeBib=(m,i)=>nomesBib[m.hash||i]||m.nome;
 DB.todas().then(l=>minhasPaginas=l).catch(()=>{});
 
 function perguntar(texto, opcoes){
@@ -370,7 +383,7 @@ async function subirPaginaNova(file, lote=false, naRevista=true){
   const hArq=[...new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('');
   const mesma=p=>p.hash===hash || p.hashArquivo===hArq;
   const igual = minhasPaginas.find(mesma) || modelos.paginas.find(mesma);
-  if(igual && !confirm(`Essa página é idêntica a "${igual.nome}", que já está na galeria.\n\nQuer subir mesmo assim?`)){ if(!lote) aviso('Envio cancelado'); return false; }
+  if(igual && !confirm(`Essa página é idêntica a "${igual.id?igual.nome:nomeBib(igual,modelos.paginas.indexOf(igual))}", que já está na galeria.\n\nQuer subir mesmo assim?`)){ if(!lote) aviso('Envio cancelado'); return false; }
   const cv=document.createElement('canvas'); cv.width=794; cv.height=1123; const ctx=cv.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(img,0,0,794,1123);
   const rects=detectarCards(ctx);
