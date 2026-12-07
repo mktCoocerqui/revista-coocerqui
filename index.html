@@ -6,7 +6,7 @@
 <title>Editor da Revista Coocerqui</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -23,6 +23,7 @@
     <button class="btn leve" id="btSalvar">💾 Salvar projeto</button>
     <label class="btn leve">📂 Abrir projeto<input type="file" id="inProjeto" accept=".json" hidden></label>
     <span class="sep"></span>
+    <button class="btn leve" id="btIA">🤖 IA</button>
     <button class="btn" id="btMover">✏️ Editar</button>
     <span class="sep"></span>
     <button class="btn destaque" id="btPdf">⬇ PDF</button>
@@ -64,7 +65,14 @@
   <div class="linha-titulo"><h3>Renomear página</h3><button class="mini r-cancelar">✕ Fechar</button></div>
   <div class="r-corpo"><img class="r-pagina"><div class="r-lado"><div class="r-campos"></div>
   <div class="r-acoes"><button class="r-cancelar">Cancelar</button><button class="r-salvar">Salvar nomes</button></div></div></div></div></div>
+<div id="janelaIA" class="galeria"><div class="janela pergunta" style="text-align:left">
+  <div class="linha-titulo"><h3>🤖 Leitura de logos com IA</h3><button class="mini ia-fechar">✕ Fechar</button></div>
+  <p style="font-size:12px;line-height:1.5">Cole a chave da API da Anthropic (começa com <b>sk-ant-</b>). Ela fica guardada <b>só neste navegador</b>, nunca vai para o GitHub. Crie a chave em console.anthropic.com → API Keys.</p>
+  <input id="inChave" type="password" placeholder="sk-ant-..." style="font-size:14px;padding:10px">
+  <div class="ia-status" style="margin:10px 0;font-weight:600;font-size:12px"></div>
+  <div class="r-acoes"><button class="ia-testar">Testar</button><button class="r-salvar ia-salvar">Salvar chave</button></div>
+</div></div>
 <div id="aviso" class="aviso"></div>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

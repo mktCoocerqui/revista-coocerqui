@@ -297,7 +297,9 @@ $('#galeria').addEventListener('click', async e=>{
   if(ln){ e.stopPropagation(); const p=minhasPaginas.find(x=>x.id===ln.dataset.lernomes); const span=ln.closest('.cartao-modelo').querySelector('.nome-pg');
     span.textContent='Lendo fornecedores…';
     for(const [i,f] of p.faixas.entries()){ const im=await carregarImg(f.faixaImg); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0);
-      const rec=await reconhecerFornecedor(c,f.cardRel); if(rec){ f.fornecedor=rec.nome; f.reconhecido=rec.como; } }
+      const rec=await reconhecerFornecedor(c,f.cardRel); if(rec){ f.fornecedor=rec.nome; f.reconhecido=rec.como; } else if(f.reconhecido!=='manual') f.reconhecido=null; }
+    if(!p.faixas.every(f=>f.tira)) { let y=0; p.faixas.forEach(f=>{ if(!f.tira){ f.tira=[y,f.alturaFaixa]; } y=f.tira[0]+f.tira[1]; }); }
+    await completarComIA(p.fundo, p.faixas.filter(f=>f.reconhecido!=='manual'));
     const nomes=p.faixas.filter(f=>f.reconhecido).map(f=>f.fornecedor); if(nomes.length) p.nome=nomes.join(', ');
     span.textContent=p.nome; await DB.salvar(p); aviso(nomes.length?'Fornecedores lidos: confira e ajuste no ✏️ se precisar':'Não consegui ler os nomes dessa página'); return; }
   const ap=e.target.closest('[data-apagar]');
@@ -437,6 +439,31 @@ async function reconhecerFornecedor(stripCanvas, cardRel){
   return null;
 }
 
+/* ---------- leitura das logos com a IA da Anthropic (chave guardada só no navegador) ---------- */
+const chaveIA=()=>{ try{ return localStorage.getItem('revistaChaveIA')||''; }catch(e){ return ''; } };
+async function lerLogosIA(paginaDataURL, tiras){
+  const chave=chaveIA(); if(!chave) return null;
+  const faixasTxt=tiras.map((t,i)=>`Faixa ${i+1}: de y=${t[0]} até y=${t[0]+t[1]} (em pixels, página com 1123 px de altura)`).join('\n');
+  const corpo={ model:'claude-haiku-5-5', max_tokens:400,
+    messages:[{role:'user', content:[
+      {type:'image', source:{type:'base64', media_type:'image/jpeg', data:paginaDataURL.split(',')[1]}},
+      {type:'text', text:`Esta é uma página de revista de ofertas de supermercado, dividida em faixas horizontais. Cada faixa tem a logo de um fornecedor/marca fora do card branco de produtos.\n${faixasTxt}\n\nPara cada faixa, diga o nome da marca/fornecedor da logo, escrito como a marca escreve (ex.: "Heinz", "3 Corações", "Doces Léo"). Se a faixa não tiver logo (ex.: faixa temática), use um nome curto do tema. Responda APENAS com um JSON: ["nome faixa 1", "nome faixa 2", ...]`}
+    ]}]};
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST', headers:{'content-type':'application/json','x-api-key':chave,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify(corpo)});
+  if(!r.ok){ const t=await r.text(); throw new Error(r.status===401?'Chave da IA inválida':`IA respondeu ${r.status}: ${t.slice(0,120)}`); }
+  const j=await r.json(); const txt=(j.content||[]).map(c=>c.text||'').join('');
+  const m=txt.match(/\[[\s\S]*\]/); if(!m) return null;
+  const nomes=JSON.parse(m[0]); return Array.isArray(nomes)?nomes.map(n=>String(n).trim()):null;
+}
+async function completarComIA(fundo, faixas){
+  if(!chaveIA() || !faixas.some(f=>!f.reconhecido)) return 0;
+  try{ aviso('Lendo as logos com a IA…');
+    const nomes=await lerLogosIA(fundo, faixas.map(f=>f.tira)); let n=0;
+    if(nomes) faixas.forEach((f,i)=>{ if(!f.reconhecido && nomes[i]){ f.fornecedor=nomes[i]; f.reconhecido='ia'; n++; } });
+    return n;
+  }catch(e){ aviso('IA: '+e.message); console.warn(e); return 0; }
+}
+
 async function subirPaginaNova(file, lote=false, naRevista=true){
   aviso('Analisando a página…');
   const img=await carregarImg(await lerArquivo(file));
@@ -459,6 +486,7 @@ async function subirPaginaNova(file, lote=false, naRevista=true){
     faixas.push({fornecedor: rec?.nome || `Faixa ${i+1}`, reconhecido: rec?.como||null, qtd:4, corBalao:'verde', tipo:'cooperado', rect:r, tira:[top,bot-top],
       faixaImg:c2.toDataURL('image/jpeg',0.9), alturaFaixa:bot-top, cardRel});
   }
+  await completarComIA(fundo, faixas);
   const nomesFx=faixas.filter(f=>f.reconhecido).map(f=>f.fornecedor);
   const nome= nomesFx.length ? nomesFx.join(', ') : file.name.replace(/\.[^.]+$/,'');
   const pag={id:uid(), nome, fundo, previa:fundo, faixas, hash, hashArquivo:hArq};
@@ -626,6 +654,20 @@ $('#inPaginaNova').addEventListener('change', async e=>{
   if(!naRevista) aviso(`${ok} de ${fs.length} página(s) guardada(s) nos exemplos (+ Pronta)` + (erros.length?` · não consegui ler: ${erros.join(', ')}`:''));
   else if(fs.length>1) aviso(`${ok} de ${fs.length} páginas adicionadas` + (erros.length?` · não consegui ler: ${erros.join(', ')}`:''));
 });
+
+$('#btIA').onclick=()=>{ const m=$('#janelaIA'); m.querySelector('#inChave').value=chaveIA(); m.querySelector('.ia-status').textContent = chaveIA()?'✅ Chave configurada neste navegador':'Nenhuma chave configurada'; m.classList.add('on'); };
+$('#janelaIA').addEventListener('click', async e=>{
+  const m=$('#janelaIA');
+  if(e.target===m || e.target.closest('.ia-fechar')) return m.classList.remove('on');
+  if(e.target.closest('.ia-salvar')){ const v=m.querySelector('#inChave').value.trim(); try{ v?localStorage.setItem('revistaChaveIA',v):localStorage.removeItem('revistaChaveIA'); }catch(err){}
+    m.querySelector('.ia-status').textContent = v?'✅ Chave salva neste navegador':'Chave removida'; atualizaBtIA(); }
+  if(e.target.closest('.ia-testar')){ const st=m.querySelector('.ia-status'); st.textContent='Testando…';
+    try{ const pg=modelos.paginas[0]; const im=await carregarImg('modelos/'+pg.fundo); const c=document.createElement('canvas'); c.width=794; c.height=1123; c.getContext('2d').drawImage(im,0,0,794,1123);
+      const n=await lerLogosIA(c.toDataURL('image/jpeg',0.85), pg.tiras); st.textContent = n?'✅ Funcionando! Leu: '+n.join(', '):'⚠️ A IA respondeu, mas sem nomes'; }
+    catch(err){ st.textContent='❌ '+err.message; } }
+});
+function atualizaBtIA(){ $('#btIA').textContent = chaveIA()?'🤖 IA ✓':'🤖 IA'; }
+atualizaBtIA();
 
 registrar();
 render();
