@@ -159,3 +159,4 @@ input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid
 .r-acoes{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 .r-acoes button{border:0;border-radius:8px;padding:10px 18px;font:700 13px Poppins;cursor:pointer;background:#eef1ee}
 .r-acoes .r-salvar{background:#0f7a35;color:#fff}
+.ia-modos{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}.ia-modos .check{font-weight:500;font-size:12px;line-height:1.4;align-items:flex-start}

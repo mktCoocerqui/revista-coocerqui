@@ -455,8 +455,51 @@ async function lerLogosIA(paginaDataURL, tiras){
   const m=txt.match(/\[[\s\S]*\]/); if(!m) return null;
   const nomes=JSON.parse(m[0]); return Array.isArray(nomes)?nomes.map(n=>String(n).trim()):null;
 }
+/* ---------- IA gratuita no navegador (Florence-2, via Transformers.js) ---------- */
+const modoIA=()=>{ try{ return localStorage.getItem('revistaModoIA')||'gratis'; }catch(e){ return 'gratis'; } };
+let florence=null;
+async function carregarFlorence(progresso){
+  if(florence) return florence;
+  const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1');
+  const id='onnx-community/Florence-2-base-ft';
+  const cb=p=>{ if(p.status==='progress' && p.total) progresso?.(`Baixando a IA gratuita (só na 1ª vez): ${Math.round(p.loaded/1e6)} de ${Math.round(p.total/1e6)} MB`); };
+  const device = navigator.gpu ? 'webgpu' : 'wasm';
+  let model;
+  try{ model=await T.Florence2ForConditionalGeneration.from_pretrained(id,{dtype:'fp32',device,progress_callback:cb}); }
+  catch(e){ model=await T.Florence2ForConditionalGeneration.from_pretrained(id,{dtype:'fp32',device:'wasm',progress_callback:cb}); }
+  const processor=await T.AutoProcessor.from_pretrained(id), tokenizer=await T.AutoTokenizer.from_pretrained(id);
+  florence={T,model,processor,tokenizer}; return florence;
+}
+async function lerLogoGratis(stripCanvas, cardRel){
+  const W=stripCanvas.width, H=stripCanvas.height, cx=cardRel[0]/100*W, cw=cardRel[2]/100*W;
+  const esq=cx, dir=W-(cx+cw); const x0= esq>=dir?0:cx+cw, w0=Math.max(esq,dir); if(w0<50) return null;
+  const c=document.createElement('canvas'); c.width=w0; c.height=H; c.getContext('2d').drawImage(stripCanvas,x0,0,w0,H,0,0,w0,H);
+  const {T,model,processor,tokenizer}=await carregarFlorence(aviso);
+  const image=await T.RawImage.fromURL(c.toDataURL('image/png'));
+  const task='<OCR_WITH_REGION>'; const prompts=processor.construct_prompts(task);
+  const out=await model.generate({...tokenizer(prompts), ...await processor(image), max_new_tokens:60});
+  const txt=tokenizer.batch_decode(out,{skip_special_tokens:false})[0];
+  const res=processor.post_process_generation(txt,task,image.size)[task];
+  if(!res?.labels?.length) return null;
+  // a marca costuma ser o texto MAIOR da área da logo
+  const itens=res.labels.map((l,i)=>{ const q=res.quad_boxes[i]; const ys=[q[1],q[3],q[5],q[7]]; return {t:l.replace(/<\/?s>/g,'').trim(), h:Math.max(...ys)-Math.min(...ys)}; })
+    .filter(x=>/[A-Za-zÀ-ÿ]{2,}/.test(x.t)).sort((a,b)=>b.h-a.h);
+  if(!itens.length) return null;
+  const nome=itens[0].t.replace(/[®™©]/g,'').trim();
+  return nome.length>1 ? nome.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()) : null;
+}
+
 async function completarComIA(fundo, faixas){
-  if(!chaveIA() || !faixas.some(f=>!f.reconhecido)) return 0;
+  if(!faixas.some(f=>!f.reconhecido)) return 0;
+  if(modoIA()==='gratis'){
+    let n=0;
+    try{ for(const [i,f] of faixas.entries()){ if(f.reconhecido) continue; aviso(`IA gratuita lendo a logo da faixa ${i+1} de ${faixas.length}…`);
+        const im=await carregarImg(f.faixaImg); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0);
+        const nome=await lerLogoGratis(c,f.cardRel); if(nome){ f.fornecedor=nome; f.reconhecido='ia'; n++; } }
+    }catch(e){ aviso('IA gratuita: '+(e.message||e)); console.warn(e); }
+    return n;
+  }
+  if(modoIA()==='desligada' || !chaveIA()) return 0;
   try{ aviso('Lendo as logos com a IA…');
     const nomes=await lerLogosIA(fundo, faixas.map(f=>f.tira)); let n=0;
     if(nomes) faixas.forEach((f,i)=>{ if(!f.reconhecido && nomes[i]){ f.fornecedor=nomes[i]; f.reconhecido='ia'; n++; } });
@@ -655,10 +698,16 @@ $('#inPaginaNova').addEventListener('change', async e=>{
   else if(fs.length>1) aviso(`${ok} de ${fs.length} páginas adicionadas` + (erros.length?` · não consegui ler: ${erros.join(', ')}`:''));
 });
 
-$('#btIA').onclick=()=>{ const m=$('#janelaIA'); m.querySelector('#inChave').value=chaveIA(); m.querySelector('.ia-status').textContent = chaveIA()?'✅ Chave configurada neste navegador':'Nenhuma chave configurada'; m.classList.add('on'); };
+$('#btIA').onclick=()=>{ const m=$('#janelaIA'); m.querySelector('#inChave').value=chaveIA();
+  m.querySelectorAll('[name=modoIA]').forEach(r=>r.checked=r.value===modoIA()); m.querySelectorAll('.ia-anthropic').forEach(x=>x.style.display = modoIA()==='anthropic'?'':'none'); m.querySelector('.ia-status').textContent = chaveIA()?'✅ Chave configurada neste navegador':'Nenhuma chave configurada'; m.classList.add('on'); };
 $('#janelaIA').addEventListener('click', async e=>{
   const m=$('#janelaIA');
   if(e.target===m || e.target.closest('.ia-fechar')) return m.classList.remove('on');
+  if(e.target.name==='modoIA'){ try{ localStorage.setItem('revistaModoIA',e.target.value); }catch(err){} m.querySelectorAll('.ia-anthropic').forEach(x=>x.style.display = e.target.value==='anthropic'?'':'none'); atualizaBtIA(); m.querySelector('.ia-status').textContent=''; return; }
+  if(e.target.closest('.ia-testar') && modoIA()==='gratis'){ const st=m.querySelector('.ia-status'); st.textContent='Preparando a IA gratuita…';
+    try{ const f=modelos.faixas.find(x=>x.fornecedor==='Heinz'); const im=await carregarImg('modelos/'+f.faixaImg); const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0);
+      const nome=await lerLogoGratis(c,f.cardRel); st.textContent = nome?`✅ Funcionando! Na faixa da Heinz ela leu: "${nome}"`:'⚠️ A IA rodou, mas não leu a logo'; }
+    catch(err){ st.textContent='❌ '+(err.message||err); console.warn(err); } return; }
   if(e.target.closest('.ia-salvar')){ const v=m.querySelector('#inChave').value.trim(); try{ v?localStorage.setItem('revistaChaveIA',v):localStorage.removeItem('revistaChaveIA'); }catch(err){}
     m.querySelector('.ia-status').textContent = v?'✅ Chave salva neste navegador':'Chave removida'; atualizaBtIA(); }
   if(e.target.closest('.ia-testar')){ const st=m.querySelector('.ia-status'); st.textContent='Testando…';
@@ -666,7 +715,7 @@ $('#janelaIA').addEventListener('click', async e=>{
       const n=await lerLogosIA(c.toDataURL('image/jpeg',0.85), pg.tiras); st.textContent = n?'✅ Funcionando! Leu: '+n.join(', '):'⚠️ A IA respondeu, mas sem nomes'; }
     catch(err){ st.textContent='❌ '+err.message; } }
 });
-function atualizaBtIA(){ $('#btIA').textContent = chaveIA()?'🤖 IA ✓':'🤖 IA'; }
+function atualizaBtIA(){ const m=modoIA(); $('#btIA').textContent = m==='gratis'?'🤖 IA grátis' : m==='anthropic'&&chaveIA()?'🤖 IA ✓':'🤖 IA'; }
 atualizaBtIA();
 
 registrar();
