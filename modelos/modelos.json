@@ -847,7 +847,9 @@
      846,
      277
     ]
-   ]
+   ],
+   "hash": "1bae81ba97704bc5965980a64911c1aaf829ebf13ca1167f2eac0e7af33fc94c",
+   "hashArquivo": "fac149fe719a6db3f893a483fc24d0e3fbfcb9d1aa1f01e5c11d1aa7cbb03283"
   },
   {
    "nome": "02 Limpeza & Qualidade",
@@ -902,7 +904,9 @@
      938,
      185
     ]
-   ]
+   ],
+   "hash": "097c6eb3a55b8e1bfc35f33e58cc1445d2988e17a66ae51e52b6af12a5a8dcc1",
+   "hashArquivo": "ac6100c57a7affd2d7304e55856ec4077e8ed402a03c9a2872c55a79ef98ad25"
   },
   {
    "nome": "03 Fugini, Heinz, Parati, Marpa",
@@ -957,7 +961,9 @@
      847,
      276
     ]
-   ]
+   ],
+   "hash": "76e078f7851cb42eb7a88c74621effc98611e2a8e990e8563eb81fe4c6957301",
+   "hashArquivo": "dc58a1a2ac9242fca35fe0aa5d5ed41332c0ff4697dee1e1526df4022be29bdb"
   },
   {
    "nome": "04 Piracanjuba, 3 Corações, Doces Léo, Basilar",
@@ -1012,7 +1018,9 @@
      838,
      285
     ]
-   ]
+   ],
+   "hash": "e84b9eae61d2b835a75d128716934f30120432faf0746248705aca9fbcb7d3f2",
+   "hashArquivo": "07a57ce1c800ab0ce322e1a25683afb712b2e8b11407122fde75979ddb223892"
   },
   {
    "nome": "05 Leão, Yoki, Castelo",
@@ -1056,7 +1064,9 @@
      558,
      565
     ]
-   ]
+   ],
+   "hash": "2c74ccad14c6d4b546fa58a7d9f9ea27e95cf0acf1c53c51db694b86e69308e5",
+   "hashArquivo": "3bed38266bff3ac1e51f9a19b754b995d7a22f1785cab8c3b50e9f546b5ba992"
   },
   {
    "nome": "06 Kinino, Diza, Melaré, Sadia",
@@ -1111,7 +1121,9 @@
      841,
      282
     ]
-   ]
+   ],
+   "hash": "9c99e32d197f2b9c5d65d0a9c6a501d79e63a1167c8e4b31f4b037aac0f09e3f",
+   "hashArquivo": "9534a421251b5acd42074ec6c8a0f85e40e0029e8cb5d6427cb026a09958f960"
   },
   {
    "nome": "07 Chef Chips, Mars, Fini, Elma Chips",
@@ -1166,7 +1178,9 @@
      843,
      280
     ]
-   ]
+   ],
+   "hash": "f9fd2557e8be5c6f72860fd797a9c190162ca585fcae804f71eb149e1e76ac6b",
+   "hashArquivo": "0f294e850433adbd9e5f92535004a8722d363445133002437028a3d36e0aa070"
   },
   {
    "nome": "08 Danone, Só Pesca, Seara, Perdigão",
@@ -1221,7 +1235,9 @@
      843,
      280
     ]
-   ]
+   ],
+   "hash": "50c5e7bfb2ec4c0b4fd5ef2c13383c7ac04d9f2cf916158658a7f440d094b1dd",
+   "hashArquivo": "0db53c6f6164abb6a565ec7244f7d63540844c6bb4b305ef3b002fb008b37b77"
   },
   {
    "nome": "09 Nestlé, Porto Alegre, Frutap, Sorocaba Refrescos",
@@ -1276,7 +1292,9 @@
      842,
      281
     ]
-   ]
+   ],
+   "hash": "98baddf5f1f79efc3965e502b2498cfc55dde9095919f70d22d4b574f6af1f10",
+   "hashArquivo": "090592bb94b86978a0f7df21c80d0bbde66d53b0783e35000cd714bf04f9b857"
   },
   {
    "nome": "10 Mili, Colgate, Damapel, Suzano",
@@ -1331,7 +1349,9 @@
      847,
      276
     ]
-   ]
+   ],
+   "hash": "44fc139b5c6bb17ee9b235301294c013a0457acdc6974055c7f68ee98ec70930",
+   "hashArquivo": "972ead214cb2f04ae024b1080b1c2f1882c38145ef31fc97d606662e79ebdc7e"
   },
   {
    "nome": "11 Dia Internacional da Cerveja",
@@ -1397,7 +1417,9 @@
      938,
      185
     ]
-   ]
+   ],
+   "hash": "bb31dd99cc206bc76bcd9bb337c73d92f48389b75608bb2a7727be1c0db569f2",
+   "hashArquivo": "afd5dbd43f731b9640708d9d1cc786ee2f39659eeff40ee056f13b092666c759"
   }
  ]
 }

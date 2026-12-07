@@ -352,9 +352,20 @@ function detectarCards(ctx){
     const r=[x0*C,y0*C,(x1-x0+1)*C,(y1-y0+1)*C]; if(r[2]>250 && r[3]>100) rects.push(r); }
   return rects.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
 }
+async function hashPixels(img){
+  const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight; const x=c.getContext('2d',{willReadFrequently:true});
+  x.drawImage(img,0,0); const px=x.getImageData(0,0,c.width,c.height).data;
+  const cab=new TextEncoder().encode(`${c.width}x${c.height}:`); const tudo=new Uint8Array(cab.length+px.length); tudo.set(cab); tudo.set(px,cab.length);
+  const h=await crypto.subtle.digest('SHA-256',tudo); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
 async function subirPaginaNova(file){
   aviso('Analisando a página…');
   const img=await carregarImg(await lerArquivo(file));
+  const hash=await hashPixels(img);
+  const hArq=[...new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const mesma=p=>p.hash===hash || p.hashArquivo===hArq;
+  const igual = minhasPaginas.find(mesma) || modelos.paginas.find(mesma);
+  if(igual && !confirm(`Essa página é idêntica a "${igual.nome}", que já está na galeria.\n\nQuer subir mesmo assim?`)){ aviso('Envio cancelado'); return; }
   const cv=document.createElement('canvas'); cv.width=794; cv.height=1123; const ctx=cv.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(img,0,0,794,1123);
   const rects=detectarCards(ctx);
@@ -366,7 +377,7 @@ async function subirPaginaNova(file){
       faixaImg:c2.toDataURL('image/jpeg',0.9), alturaFaixa:bot-top, cardRel:[+(r[0]/7.94).toFixed(2), +((r[1]-top)/(bot-top)*100).toFixed(2), +(r[2]/7.94).toFixed(2), +(r[3]/(bot-top)*100).toFixed(2)]};
   });
   const nome=file.name.replace(/\.[^.]+$/,'');
-  const pag={id:uid(), nome, fundo, previa:fundo, faixas};
+  const pag={id:uid(), nome, fundo, previa:fundo, faixas, hash, hashArquivo:hArq};
   await DB.salvar(pag); minhasPaginas.push(pag);
   aviso(rects.length? `${rects.length} cards encontrados em "${nome}"` : 'Nenhum card branco encontrado: a página entra só com o fundo');
   usarPaginaEnviada(pag);
