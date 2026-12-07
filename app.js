@@ -138,6 +138,7 @@ function renderPainel(){
   // faixa
   const f = pg.faixas?.[sel.f];
   $('#edFaixa').innerHTML = !f ? '' : `<h3>Faixa: ${esc(f.fornecedor)}</h3>
+    <button class="mini" id="btTrocarFaixa" style="width:100%;margin:2px 0 4px;padding:6px">🔄 Trocar faixa</button>
     <label>Faixa pronta<select id="selFaixaModelo"><option value="">— escolher da biblioteca —</option>${modelos.faixas.map(m=>`<option ${m.fornecedor===f.fornecedor?'selected':''}>${esc(m.fornecedor)}</option>`).join('')}</select></label>
     <label>Fornecedor<input data-f="fornecedor" value="${esc(f.fornecedor)}"></label>
     <div class="grade2"><label>Logo<input type="file" accept="image/*" data-up="logo"></label>
@@ -198,6 +199,7 @@ painel.addEventListener('click', e=>{
     return mudou();
   }
   if(b.id==='btExpModelo') exportarModelo();
+  if(b.id==='btTrocarFaixa'){ abrirGaleriaFaixas(); $('#galeria').dataset.modo='trocar'; $('#galeria h3').textContent='Trocar "'+pg.faixas[sel.f].fornecedor+'" por:'; }
   if(b.id==='btAddFaixa'){ if(pg.faixas.length>=5) return aviso('Máximo de 5 faixas por página'); abrirGaleriaFaixas(); }
   if(b.id==='btAddProd'){ const f=pg.faixas[sel.f]; f.produtos.push(novoProduto()); sel.x=f.produtos.length-1; mudou(); }
   if(b.id==='btResetPos'){ const pr=pg.faixas[sel.f].produtos[sel.x]; pr.dx=0; pr.dy=0; pr.escala=1; mudou(); }
@@ -240,6 +242,19 @@ function abrirGaleriaFaixas(){
   g.querySelector('.grade-modelos').innerHTML = `<button class="cartao-modelo cartao-faixa" data-fx="-1"><div class="sem-previa faixa-previa">+ Faixa em branco</div><span>Faixa em branco</span></button>` +
     modelos.faixas.map((m,i)=>`<button class="cartao-modelo cartao-faixa" data-fx="${i}">${m.faixaImg?`<img src="modelos/${m.faixaImg}" loading="lazy">`:'<div class="sem-previa faixa-previa">sem prévia</div>'}<span>${esc(m.fornecedor)} (${m.qtd||0})</span></button>`).join('');
   g.classList.add('on'); }
+function trocarFaixa(i){
+  const pg=state.paginas[sel.p]; const velha=pg.faixas[sel.f]; if(!velha) return;
+  const nova = i<0 ? novaFaixa() : faixaDoModelo(modelos.faixas[i].fornecedor);
+  if(velha.produtos.some(p=>!p.exemplo)) nova.produtos=velha.produtos;
+  if(pg.fundo){
+    const alt=nova.alturaFaixa||280;
+    if(velha.cheia){ const [x,y,w]=velha.rect; nova.rect=[x,y,w,Math.round(w*alt/794)]; }
+    else { const [top,h] = velha.tira || [Math.max(0,velha.rect[1]-20), velha.rect[3]+40];
+      nova.rect=[0, Math.max(0,Math.min(1123-alt, Math.round(top+(h-alt)/2))), 794, alt]; }
+    nova.cheia=true; if(!nova.fundoFaixa){ nova.fundoFaixa=''; nova.cardRel=[3,6,94,88]; }
+  }
+  pg.faixas[sel.f]=nova; sel.x=null; mudou(); aviso('Faixa trocada (Ctrl+Z desfaz)');
+}
 function adicionarFaixa(i){
   const pg=state.paginas[sel.p]; const f = i<0 ? novaFaixa() : faixaDoModelo(modelos.faixas[i].fornecedor);
   if(pg.fundo){ const ys=pg.faixas.filter(x=>x.rect).map(x=>x.rect[1]+x.rect[3]); const alt=f.alturaFaixa||280; const y=Math.max(0,Math.min(1123-alt, ys.length?Math.max(...ys)+8:20));
@@ -249,10 +264,10 @@ function adicionarFaixa(i){
 }
 $('#galeria').addEventListener('click', e=>{
   const g=$('#galeria'); const cf=e.target.closest('.cartao-faixa');
-  if(cf){ g.classList.remove('on'); adicionarFaixa(+cf.dataset.fx); return; }
+  if(cf){ g.classList.remove('on'); if(g.dataset.modo==='trocar') trocarFaixa(+cf.dataset.fx); else adicionarFaixa(+cf.dataset.fx); return; }
   const c=e.target.closest('.cartao-modelo');
   if(c){ const m=modelos.paginas[+c.dataset.m];
-    const fx=m.faixas.map(faixaDoModelo); if(m.rects) fx.forEach((f,i)=>f.rect=m.rects[i]);
+    const fx=m.faixas.map(faixaDoModelo); if(m.rects) fx.forEach((f,i)=>{ f.rect=m.rects[i]; if(m.tiras) f.tira=m.tiras[i]; });
     state.paginas.push({id:uid(),tipo:'produtos',fundo:m.fundo?('modelos/'+m.fundo):null,faixas:fx}); sel={p:state.paginas.length-1,f:0,x:null};
     g.classList.remove('on'); mudou(); setTimeout(()=>document.querySelectorAll('.pagina')[sel.p]?.scrollIntoView({behavior:'smooth'}),50); return; }
   if(e.target===g || e.target.closest('.fechar')) g.classList.remove('on');
