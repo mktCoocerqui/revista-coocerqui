@@ -72,14 +72,14 @@ function render(){
       const fx = pg.faixas.map((f, fi)=>{
         const n=f.produtos.length, col=f.colunas||colunasAuto(n);
         const prods = f.produtos.map((pr, xi)=>{ const ft=fotoDe(pr);
-          return `<div class="prod ${pi===sel.p&&fi===sel.f&&xi===sel.x?'sel':''}" data-p="${pi}" data-f="${fi}" data-x="${xi}">
+          return `<div class="prod ${pi===sel.p&&fi===sel.f&&xi===sel.x?'sel':''}" style="transform:translate(${pr.dx||0}px,${pr.dy||0}px)" data-p="${pi}" data-f="${fi}" data-x="${xi}">
             <div class="foto">${pr.selo?'<div class="selo">COMPROU<br>VIROU<br>PRESENTE<br>PRODUTO<br>PARTICIPANTE</div>':''}
-              ${ft?`<img src="${ft}">`:`<div class="sem">${esc(pr.codigo)||'foto'}</div>`}</div>
+              ${ft?`<img src="${ft}" style="transform:scale(${pr.escala||1})">`:`<div class="sem">${esc(pr.codigo)||'foto'}</div>`}</div>
             <div class="info"><div class="nome">${esc(pr.nome)}</div>${balao(pr, f.corBalao)}</div>
             ${pr.obs?`<div class="obs">${esc(pr.obs)}</div>`:''}</div>`; }).join('');
         if(pg.fundo && f.rect){ const [x,y,w,h]=f.rect;
           return `<div class="faixa livre ${pi===sel.p&&fi===sel.f?'sel':''}" style="left:${x-2}px;top:${y-2}px;width:${w+4}px;height:${h+4}px" data-p="${pi}" data-f="${fi}">
-            <div class="card ${col>=3?'compacto':''} ${col>=4?'mini4':''}" style="--col:${col}">${prods||''}</div></div>`; }
+            <div class="card ${col>=3?'compacto':''} ${col>=4?'mini4':''}" style="--col:${col}">${prods||''}</div><span class="alca"></span></div>`; }
         const fundo = f.fundo?`background-image:url(${f.fundo});`:`background:${f.corFundo};`;
         return `<div class="faixa ${f.lado==='dir'?'logo-dir':''} ${pi===sel.p&&fi===sel.f?'sel':''}" style="${fundo}" data-p="${pi}" data-f="${fi}">
           <div class="logo">${f.logo?`<img src="${f.logo}">`:`<div class="logo-txt">${esc(f.fornecedor)}</div>`}</div>
@@ -148,7 +148,8 @@ function renderPainel(){
     <label>Observação (ex.: Exceto loja Pereira Ignácio)<input data-x="obs" value="${esc(pr.obs)}"></label>
     <label class="check"><input type="checkbox" data-x="selo" ${pr.selo?'checked':''}> Selo "Produto participante"</label>
     <label>Foto (upload)<input type="file" accept="image/*" data-up="foto"></label>
-    ${pr.foto?'<button class="mini" id="btTiraFoto">Usar foto da BDIC</button>':''}`;
+    ${pr.foto?'<button class="mini" id="btTiraFoto">Usar foto da BDIC</button>':''}
+    <button class="mini" id="btResetPos">↺ Voltar posição e tamanho originais</button>`;
 }
 
 /* eventos do painel (delegação) */
@@ -182,6 +183,7 @@ painel.addEventListener('click', e=>{
   if(b.id==='btExpModelo') exportarModelo();
   if(b.id==='btAddFaixa'){ if(pg.faixas.length>=5) return aviso('Máximo de 5 faixas por página'); pg.faixas.push(novaFaixa()); sel.f=pg.faixas.length-1; sel.x=null; mudou(); }
   if(b.id==='btAddProd'){ const f=pg.faixas[sel.f]; f.produtos.push(novoProduto()); sel.x=f.produtos.length-1; mudou(); }
+  if(b.id==='btResetPos'){ const pr=pg.faixas[sel.f].produtos[sel.x]; pr.dx=0; pr.dy=0; pr.escala=1; mudou(); }
   if(b.id==='btTiraFoto'){ pg.faixas[sel.f].produtos[sel.x].foto=null; mudou(); }
   if(b.id==='btTiraFundo'){ const f=pg.faixas[sel.f]; f.fundo=null; f.logo=null; mudou(); }
 });
@@ -302,13 +304,13 @@ $('#inProjeto').addEventListener('change', async e=>{ const f=e.target.files[0];
 
 /* ---------- exportar ---------- */
 async function capturar(escala){
-  const s=sel; sel={p:-1,f:null,x:null}; render();
+  const s=sel; sel={p:-1,f:null,x:null}; const mv=document.body.classList.contains('modo-mover'); document.body.classList.remove('modo-mover'); render();
   await document.fonts.ready;
   const canvases=[];
   for(const el of document.querySelectorAll('.pagina')){
     canvases.push(await html2canvas(el,{scale:escala, useCORS:true, backgroundColor:'#ffffff'}));
   }
-  sel=s; render(); return canvases;
+  sel=s; if(mv) document.body.classList.add('modo-mover'); render(); return canvases;
 }
 $('#btPdf').onclick=async()=>{
   aviso('Gerando PDF…');
@@ -323,5 +325,37 @@ $('#btPng').onclick=async()=>{
   cs.forEach((c,i)=>zip.file(`pagina-${String(i+1).padStart(2,'0')}.png`, c.toDataURL('image/png').split(',')[1], {base64:true}));
   baixar(await zip.generateAsync({type:'blob'}), 'Revista Coocerqui PNG.zip'); aviso('PNGs prontos');
 };
+
+/* ---------- modo mover: arrastar cards/produtos, redimensionar card, escala da foto ---------- */
+let mover=false;
+$('#btMover').onclick=()=>{ mover=!mover; document.body.classList.toggle('modo-mover',mover); $('#btMover').textContent = mover?'✋ Mover: LIGADO':'✋ Mover'; };
+let arr=null;
+$('#palco').addEventListener('pointerdown', e=>{
+  if(!mover) return;
+  const alca=e.target.closest('.alca'), pr=e.target.closest('.prod'), fx=e.target.closest('.faixa.livre');
+  if(!alca && !pr && !fx) return;
+  e.preventDefault();
+  const pg=state.paginas[+(pr||fx||alca.closest('.faixa')).dataset.p];
+  if(alca){ const el=alca.closest('.faixa'); const f=pg.faixas[+el.dataset.f]; arr={tipo:'tam', el, f, x0:e.clientX, y0:e.clientY, r:[...f.rect]}; }
+  else if(pr && !e.shiftKey){ const p=pg.faixas[+pr.dataset.f].produtos[+pr.dataset.x]; arr={tipo:'prod', el:pr, p, x0:e.clientX, y0:e.clientY, dx:p.dx||0, dy:p.dy||0}; }
+  else if(fx){ const f=pg.faixas[+fx.dataset.f]; arr={tipo:'card', el:fx, f, x0:e.clientX, y0:e.clientY, r:[...f.rect]}; }
+  if(arr) arr.el.setPointerCapture?.(e.pointerId);
+});
+window.addEventListener('pointermove', e=>{
+  if(!arr) return; const dx=e.clientX-arr.x0, dy=e.clientY-arr.y0;
+  if(arr.tipo==='prod'){ arr.p.dx=Math.round(arr.dx+dx); arr.p.dy=Math.round(arr.dy+dy); arr.el.style.transform=`translate(${arr.p.dx}px,${arr.p.dy}px)`; }
+  if(arr.tipo==='card'){ const r=arr.f.rect; r[0]=Math.round(arr.r[0]+dx); r[1]=Math.round(arr.r[1]+dy); arr.el.style.left=(r[0]-2)+'px'; arr.el.style.top=(r[1]-2)+'px'; }
+  if(arr.tipo==='tam'){ const r=arr.f.rect; r[2]=Math.max(120,Math.round(arr.r[2]+dx)); r[3]=Math.max(80,Math.round(arr.r[3]+dy)); arr.el.style.width=(r[2]+4)+'px'; arr.el.style.height=(r[3]+4)+'px'; }
+  arr.mexeu = arr.mexeu || Math.abs(dx)+Math.abs(dy)>3;
+});
+window.addEventListener('pointerup', ()=>{ if(!arr) return; const m=arr.mexeu; arr=null; if(m){ salvarLocal(); bloquearClique=true; setTimeout(()=>bloquearClique=false,50); render(); } });
+let bloquearClique=false;
+$('#palco').addEventListener('click', e=>{ if(bloquearClique){ e.stopImmediatePropagation(); } }, true);
+$('#palco').addEventListener('wheel', e=>{
+  if(!mover) return; const pr=e.target.closest('.prod'); if(!pr) return; e.preventDefault();
+  const p=state.paginas[+pr.dataset.p].faixas[+pr.dataset.f].produtos[+pr.dataset.x];
+  p.escala=Math.min(2.5,Math.max(0.3,(p.escala||1)*(e.deltaY<0?1.06:1/1.06)));
+  const img=pr.querySelector('.foto img'); if(img) img.style.transform=`scale(${p.escala})`; salvarLocal();
+},{passive:false});
 
 render();

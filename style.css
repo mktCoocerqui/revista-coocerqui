@@ -94,3 +94,10 @@ input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid
 .faixas.sobre-fundo{position:absolute;inset:0;display:block}
 .faixa.livre{position:absolute;padding:0;background:none}
 .faixa.livre .card{box-shadow:none;padding:8px 10px}
+
+.alca{display:none}
+.modo-mover .faixa.livre{cursor:move}
+.modo-mover .prod{cursor:grab;outline:1px dashed #0f7a3588}
+.modo-mover .faixa.livre .alca{display:block;position:absolute;right:-6px;bottom:-6px;width:16px;height:16px;background:#ffd400;border:2px solid #1d2b1f;border-radius:4px;cursor:nwse-resize;z-index:6}
+.modo-mover .faixa.livre:hover{outline:2px dashed #ffd400}
+.prod .foto{overflow:visible}
