@@ -19,7 +19,17 @@ function num(v){ if(v===''||v==null) return null; const n=parseFloat(String(v).r
 function partes(v){ const n=num(v); if(n==null) return null; const [i,c]=n.toFixed(2).split('.'); return {i, c}; }
 function brl(v){ const n=num(v); return n==null?'0,00':n.toFixed(2).replace('.',','); }
 function lerArquivo(file){ return new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(file); }); }
-function salvarLocal(){ try{ localStorage.setItem('revistaCoocerqui', JSON.stringify(state)); }catch(e){ /* imagens grandes podem passar do limite: use "Salvar projeto" */ } }
+const hist=[], refazer=[]; let ultimoHist=0, restaurando=false;
+function registrar(){ if(restaurando) return; const j=JSON.stringify(state); if(j===hist[hist.length-1]) return;
+  const agora=Date.now(); if(hist.length>1 && agora-ultimoHist<700 && document.activeElement?.matches('input,textarea')) hist[hist.length-1]=j; else hist.push(j);
+  ultimoHist=agora; refazer.length=0; if(hist.length>60) hist.shift(); }
+function desfazer(){ if(hist.length<2) return aviso('Nada para desfazer'); refazer.push(hist.pop()); restaurar(hist[hist.length-1]); aviso('Desfeito'); }
+function refazerAcao(){ if(!refazer.length) return aviso('Nada para refazer'); const j=refazer.pop(); hist.push(j); restaurar(j); aviso('Refeito'); }
+function restaurar(j){ restaurando=true; state=JSON.parse(j);
+  if(!state.paginas[sel.p]) sel={p:0,f:null,x:null};
+  const pg=state.paginas[sel.p]; if(!pg.faixas?.[sel.f]) {sel.f=null; sel.x=null;} else if(!pg.faixas[sel.f].produtos[sel.x]) sel.x=null;
+  try{ localStorage.setItem('revistaCoocerqui', j); }catch(e){} render(); restaurando=false; }
+function salvarLocal(){ registrar(); try{ localStorage.setItem('revistaCoocerqui', JSON.stringify(state)); }catch(e){ /* imagens grandes podem passar do limite: use "Salvar projeto" */ } }
 function carregarLocal(){ try{ return JSON.parse(localStorage.getItem('revistaCoocerqui')); }catch(e){ return null; } }
 function mudou(){ salvarLocal(); render(); }
 
@@ -358,4 +368,18 @@ $('#palco').addEventListener('wheel', e=>{
   const img=pr.querySelector('.foto img'); if(img) img.style.transform=`scale(${p.escala})`; salvarLocal();
 },{passive:false});
 
+/* ---------- atalhos de teclado ---------- */
+document.addEventListener('keydown', e=>{
+  const digitando = e.target.matches('input,textarea,select');
+  const ctrl = e.ctrlKey || e.metaKey;
+  if(ctrl && !digitando && e.key.toLowerCase()==='z' && !e.shiftKey){ e.preventDefault(); desfazer(); return; }
+  if(ctrl && !digitando && (e.key.toLowerCase()==='y' || (e.key.toLowerCase()==='z' && e.shiftKey))){ e.preventDefault(); refazerAcao(); return; }
+  if(!digitando && (e.key==='Backspace' || e.key==='Delete')){
+    const pg=state.paginas[sel.p]; if(!pg) return;
+    if(sel.x!=null && pg.faixas?.[sel.f]?.produtos[sel.x]){ e.preventDefault(); const L=pg.faixas[sel.f].produtos; L.splice(sel.x,1); sel.x = L.length? Math.min(sel.x, L.length-1) : null; mudou(); aviso('Produto apagado (Ctrl+Z desfaz)'); }
+    else if(sel.f!=null && pg.faixas?.[sel.f]){ e.preventDefault(); if(confirm('Apagar a faixa inteira "'+pg.faixas[sel.f].fornecedor+'"?')){ pg.faixas.splice(sel.f,1); sel.f=null; mudou(); } }
+  }
+});
+
+registrar();
 render();
