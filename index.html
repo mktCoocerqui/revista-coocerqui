@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor da Revista Coocerqui</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">📰 Revista Coocerqui <small>editor</small></div>
+  <div class="acoes">
+    <label class="btn">📥 Importar planilha<input type="file" id="inPlanilha" accept=".xlsx,.xls,.csv" hidden></label>
+    <a class="btn leve" href="modelo-planilha.csv" download>Modelo de planilha</a>
+    <button class="btn" id="btBdic">📁 Pasta BDIC</button>
+    <span class="sep"></span>
+    <button class="btn leve" id="btSalvar">💾 Salvar projeto</button>
+    <label class="btn leve">📂 Abrir projeto<input type="file" id="inProjeto" accept=".json" hidden></label>
+    <span class="sep"></span>
+    <button class="btn destaque" id="btPdf">⬇ PDF</button>
+    <button class="btn destaque" id="btPng">⬇ PNGs</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="painel">
+    <section class="bloco">
+      <h3>Revista</h3>
+      <label>Validade (texto lateral)
+        <input id="inValidade" placeholder="Ofertas válidas de 06/08 a 23/08/2026 ou enquanto durarem os estoques">
+      </label>
+    </section>
+
+    <section class="bloco">
+      <div class="linha-titulo"><h3>Páginas</h3>
+        <div><button class="mini" id="btAddCapa">+ Capa</button><button class="mini" id="btAddPag">+ Página</button></div>
+      </div>
+      <ol id="listaPaginas" class="lista"></ol>
+    </section>
+
+    <section class="bloco" id="edPagina"></section>
+    <section class="bloco" id="edFaixa"></section>
+    <section class="bloco" id="edProduto"></section>
+  </aside>
+
+  <section class="palco" id="palco"></section>
+</main>
+
+<div id="aviso" class="aviso"></div>
+<script src="app.js"></script>
+</body>
+</html>

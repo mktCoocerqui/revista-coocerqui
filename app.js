@@ -1,0 +1,277 @@
+/* Editor da Revista Coocerqui — tudo roda no navegador (GitHub Pages). */
+const CORES_BALAO = {verde:'#1a9a3e', vermelho:'#e3121a', azul:'#1d3f94', azulclaro:'#27a7d8', marrom:'#a8742a', rosa:'#e0408c', laranja:'#f28c00', preto:'#3a2a20'};
+const TIPOS = {cooperado:'Preço Cooperado', depor:'De / Por', leve:'Leve N por R$', unico:'Preço único'};
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+let state = carregarLocal() || novoEstado();
+let sel = {p: 0, f: null, x: null};
+const bdic = {arquivos: {}, urls: {}};   // codigo -> File / objectURL
+
+function novoEstado(){ return {validade:'', paginas:[{id:uid(), tipo:'capa', capa:null, faixas:[]}]}; }
+function novaFaixa(nome='Fornecedor'){ return {id:uid(), fornecedor:nome, fundo:null, corFundo:'#c4161c', logo:null, lado:'esq', corBalao:'verde', colunas:0, produtos:[]}; }
+function novoProduto(){ return {id:uid(), codigo:'', nome:'Novo produto', tipo:'cooperado', preco:'', preco2:'', leveQtd:'', leveTotal:'', selo:true, obs:'', foto:null}; }
+
+/* ---------- utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function aviso(t){ const a=$('#aviso'); a.textContent=t; a.classList.add('on'); clearTimeout(a._t); a._t=setTimeout(()=>a.classList.remove('on'),2600); }
+function num(v){ if(v===''||v==null) return null; const n=parseFloat(String(v).replace(/[R$\s]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.')); return isNaN(n)?null:n; }
+function partes(v){ const n=num(v); if(n==null) return null; const [i,c]=n.toFixed(2).split('.'); return {i, c}; }
+function brl(v){ const n=num(v); return n==null?'':n.toFixed(2).replace('.',','); }
+function lerArquivo(file){ return new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(file); }); }
+function salvarLocal(){ try{ localStorage.setItem('revistaCoocerqui', JSON.stringify(state)); }catch(e){ /* imagens grandes podem passar do limite: use "Salvar projeto" */ } }
+function carregarLocal(){ try{ return JSON.parse(localStorage.getItem('revistaCoocerqui')); }catch(e){ return null; } }
+function mudou(){ salvarLocal(); render(); }
+
+/* ---------- balões de preço ---------- */
+function valorHTML(v){ const p=partes(v); if(!p) return '<div class="valor"><span class="int">--</span></div>';
+  return `<div class="valor"><span class="rs">R$</span><span class="int">${p.i}</span><span class="cent">,${p.c}</span></div>`; }
+function balao(pr, cor){
+  const c = CORES_BALAO[cor] || cor;
+  if(pr.tipo==='unico') return `<div class="bal unico" style="--c:${c}">${valorHTML(pr.preco)}</div>`;
+  if(pr.tipo==='depor') return `<div class="bal" style="--c:${c}">
+      <span class="peq"><small>DE: R$</small>${brl(pr.preco)}</span>
+      <div class="grande"><span class="rot">POR:</span>${valorHTML(pr.preco2)}</div></div>`;
+  if(pr.tipo==='leve'){
+    const qtd=num(pr.leveQtd)||2; const tot=num(pr.leveTotal); const unit = num(pr.preco2) ?? (tot? tot/qtd : null);
+    return `<div class="bal" style="--c:${c}">
+      <div class="linha"><span class="peq"><small>R$</small>${brl(pr.preco)}</span>
+      <span class="leve">LEVE <b>${qtd}</b> POR:<br><b>R$ ${brl(tot)}</b></span></div>
+      <div class="grande"><span class="rot">Nesta promoção a unidade sai por:</span>${valorHTML(unit)}</div></div>`;
+  }
+  return `<div class="bal" style="--c:${c}">
+      <span class="peq"><small>R$</small>${brl(pr.preco)}</span>
+      <div class="grande"><span class="rot">🛒 Preço Cooperado:</span>${valorHTML(pr.preco2)}</div></div>`;
+}
+
+/* ---------- fotos (upload ou pasta BDIC) ---------- */
+function fotoDe(pr){ return pr.foto || (pr.codigo && bdic.urls[String(pr.codigo).trim()]) || null; }
+async function escolherBdic(){
+  if(!window.showDirectoryPicker){ aviso('Use Chrome ou Edge para ler a pasta BDIC'); return; }
+  try{
+    const dir = await window.showDirectoryPicker();
+    let n=0;
+    async function varrer(d){ for await (const [nome, h] of d.entries()){
+      if(h.kind==='directory') await varrer(h);
+      else if(/\.(png|jpe?g|webp)$/i.test(nome)){ const m=nome.match(/^(\d+)/); if(m && !bdic.urls[m[1]]){ const f=await h.getFile(); bdic.urls[m[1]]=URL.createObjectURL(f); n++; } }
+    }}
+    await varrer(dir);
+    aviso(`${n} fotos encontradas na pasta BDIC`); render();
+  }catch(e){ if(e.name!=='AbortError') aviso('Não consegui ler a pasta'); }
+}
+
+/* ---------- desenho das páginas ---------- */
+function colunasAuto(n){ return n<=2?2 : n===3?3 : n===4?2 : n<=6?3 : 4; }
+function render(){
+  const palco=$('#palco'); palco.innerHTML='';
+  state.paginas.forEach((pg, pi)=>{
+    const el=document.createElement('div'); el.className='pagina'+(pi===sel.p?' selecionada':''); el.dataset.p=pi;
+    if(pg.tipo==='capa'){
+      el.innerHTML = pg.capa ? `<img class="capa-img" src="${pg.capa}">` : `<div class="vazio">Capa<br><small>Envie a imagem da capa no painel</small></div>`;
+    } else {
+      const fx = pg.faixas.map((f, fi)=>{
+        const n=f.produtos.length, col=f.colunas||colunasAuto(n);
+        const prods = f.produtos.map((pr, xi)=>{ const ft=fotoDe(pr);
+          return `<div class="prod ${pi===sel.p&&fi===sel.f&&xi===sel.x?'sel':''}" data-p="${pi}" data-f="${fi}" data-x="${xi}">
+            <div class="foto">${pr.selo?'<div class="selo">COMPROU<br>VIROU<br>PRESENTE<br>PRODUTO<br>PARTICIPANTE</div>':''}
+              ${ft?`<img src="${ft}">`:`<div class="sem">sem foto<br>${esc(pr.codigo)}</div>`}</div>
+            <div class="info"><div class="nome">${esc(pr.nome)}</div>${balao(pr, f.corBalao)}</div>
+            ${pr.obs?`<div class="obs">${esc(pr.obs)}</div>`:''}</div>`; }).join('');
+        const fundo = f.fundo?`background-image:url(${f.fundo});`:`background:${f.corFundo};`;
+        return `<div class="faixa ${f.lado==='dir'?'logo-dir':''} ${pi===sel.p&&fi===sel.f?'sel':''}" style="${fundo}" data-p="${pi}" data-f="${fi}">
+          <div class="logo">${f.logo?`<img src="${f.logo}">`:`<div class="logo-txt">${esc(f.fornecedor)}</div>`}</div>
+          <div class="card" style="grid-template-columns:repeat(${col},1fr)">${prods||'<div class="vazio" style="font-size:12px">Adicione produtos</div>'}</div></div>`;
+      }).join('');
+      el.innerHTML = `<div class="faixas">${fx||'<div class="vazio">Página vazia<br><small>Adicione faixas de fornecedor</small></div>'}</div>
+        ${state.validade?`<div class="validade"><span>${esc(state.validade)}</span></div>`:''}`;
+    }
+    palco.appendChild(el);
+  });
+  renderPainel();
+}
+
+$('#palco').addEventListener('click', e=>{
+  const pr=e.target.closest('.prod'), fx=e.target.closest('.faixa'), pg=e.target.closest('.pagina');
+  if(pr) sel={p:+pr.dataset.p, f:+pr.dataset.f, x:+pr.dataset.x};
+  else if(fx) sel={p:+fx.dataset.p, f:+fx.dataset.f, x:null};
+  else if(pg) sel={p:+pg.dataset.p, f:null, x:null};
+  render();
+});
+
+/* ---------- painel lateral ---------- */
+function renderPainel(){
+  $('#inValidade').value = state.validade||'';
+  $('#listaPaginas').innerHTML = state.paginas.map((p,i)=>`<li class="${i===sel.p?'ativo':''}" data-i="${i}">
+     <span>${i+1}. ${p.tipo==='capa'?'Capa':(p.faixas.map(f=>f.fornecedor).join(', ')||'Página')}</span>
+     <span><button class="mini" data-acao="cima">↑</button><button class="mini" data-acao="baixo">↓</button><button class="mini perigo" data-acao="del">✕</button></span></li>`).join('');
+  const pg=state.paginas[sel.p];
+  // página
+  if(!pg){ $('#edPagina').innerHTML=''; $('#edFaixa').innerHTML=''; $('#edProduto').innerHTML=''; return; }
+  if(pg.tipo==='capa'){
+    $('#edPagina').innerHTML = `<h3>Capa</h3><label>Imagem da capa (A4)<input type="file" accept="image/*" data-up="capa"></label>`;
+  } else {
+    $('#edPagina').innerHTML = `<div class="linha-titulo"><h3>Faixas da página ${sel.p+1}</h3><button class="mini" id="btAddFaixa">+ Faixa</button></div>
+      <ol class="lista">${pg.faixas.map((f,i)=>`<li class="${i===sel.f?'ativo':''}" data-faixa="${i}"><span>${esc(f.fornecedor)} (${f.produtos.length})</span>
+      <span><button class="mini" data-fa="cima">↑</button><button class="mini" data-fa="baixo">↓</button><button class="mini perigo" data-fa="del">✕</button></span></li>`).join('')}</ol>`;
+  }
+  // faixa
+  const f = pg.faixas?.[sel.f];
+  $('#edFaixa').innerHTML = !f ? '' : `<h3>Faixa: ${esc(f.fornecedor)}</h3>
+    <label>Fornecedor<input data-f="fornecedor" value="${esc(f.fornecedor)}"></label>
+    <div class="grade2"><label>Logo<input type="file" accept="image/*" data-up="logo"></label>
+      <label>Fundo da faixa<input type="file" accept="image/*" data-up="fundo"></label></div>
+    <div class="grade3"><label>Cor de fundo<input type="color" data-f="corFundo" value="${f.corFundo}"></label>
+      <label>Logo do lado<select data-f="lado"><option value="esq">Esquerdo</option><option value="dir" ${f.lado==='dir'?'selected':''}>Direito</option></select></label>
+      <label>Colunas<select data-f="colunas">${[0,1,2,3,4].map(n=>`<option value="${n}" ${f.colunas==n?'selected':''}>${n||'Auto'}</option>`).join('')}</select></label></div>
+    <label>Cor dos balões<select data-f="corBalao">${Object.keys(CORES_BALAO).map(k=>`<option ${f.corBalao===k?'selected':''}>${k}</option>`).join('')}</select></label>
+    ${f.fundo||f.logo?`<button class="mini" id="btTiraFundo">Remover fundo/logo</button>`:''}
+    <div class="linha-titulo" style="margin-top:8px"><b>Produtos</b><button class="mini" id="btAddProd">+ Produto</button></div>
+    <ol class="lista">${f.produtos.map((p,i)=>`<li class="${i===sel.x?'ativo':''}" data-prod="${i}"><span>${esc(p.nome)}</span>
+      <span><button class="mini" data-pa="cima">↑</button><button class="mini" data-pa="baixo">↓</button><button class="mini perigo" data-pa="del">✕</button></span></li>`).join('')}</ol>`;
+  // produto
+  const pr = f?.produtos?.[sel.x];
+  if(!pr){ $('#edProduto').innerHTML=''; return; }
+  const rot = {cooperado:['Preço normal','Preço cooperado'], depor:['De','Por'], leve:['Preço unitário','Unidade na promoção (opcional)'], unico:['Preço','']}[pr.tipo];
+  $('#edProduto').innerHTML = `<h3>Produto</h3>
+    <div class="grade2"><label>Código (ERP)<input data-x="codigo" value="${esc(pr.codigo)}"></label>
+      <label>Tipo de preço<select data-x="tipo">${Object.entries(TIPOS).map(([k,v])=>`<option value="${k}" ${pr.tipo===k?'selected':''}>${v}</option>`).join('')}</select></label></div>
+    <label>Descrição<textarea rows="2" data-x="nome">${esc(pr.nome)}</textarea></label>
+    <div class="grade2"><label>${rot[0]}<input data-x="preco" value="${esc(pr.preco)}" placeholder="0,00"></label>
+      ${rot[1]?`<label>${rot[1]}<input data-x="preco2" value="${esc(pr.preco2)}" placeholder="0,00"></label>`:''}</div>
+    ${pr.tipo==='leve'?`<div class="grade2"><label>Leve (qtd)<input data-x="leveQtd" value="${esc(pr.leveQtd)}" placeholder="2"></label>
+      <label>Por R$ (total)<input data-x="leveTotal" value="${esc(pr.leveTotal)}" placeholder="7,98"></label></div>`:''}
+    <label>Observação (ex.: Exceto loja Pereira Ignácio)<input data-x="obs" value="${esc(pr.obs)}"></label>
+    <label class="check"><input type="checkbox" data-x="selo" ${pr.selo?'checked':''}> Selo "Produto participante"</label>
+    <label>Foto (upload)<input type="file" accept="image/*" data-up="foto"></label>
+    ${pr.foto?'<button class="mini" id="btTiraFoto">Usar foto da BDIC</button>':''}`;
+}
+
+/* eventos do painel (delegação) */
+const painel = document.querySelector('.painel');
+painel.addEventListener('click', e=>{
+  const b=e.target; const pg=state.paginas[sel.p];
+  const li=b.closest('#listaPaginas li');
+  if(li){ const i=+li.dataset.i, a=b.dataset.acao;
+    if(a==='del'){ if(confirm('Apagar esta página?')){ state.paginas.splice(i,1); sel={p:Math.max(0,i-1),f:null,x:null}; } }
+    else if(a==='cima'&&i>0){ [state.paginas[i-1],state.paginas[i]]=[state.paginas[i],state.paginas[i-1]]; sel.p=i-1; }
+    else if(a==='baixo'&&i<state.paginas.length-1){ [state.paginas[i+1],state.paginas[i]]=[state.paginas[i],state.paginas[i+1]]; sel.p=i+1; }
+    else if(!a) sel={p:i,f:null,x:null};
+    return mudou();
+  }
+  const lf=b.closest('[data-faixa]');
+  if(lf){ const i=+lf.dataset.faixa, a=b.dataset.fa, L=pg.faixas;
+    if(a==='del'){ if(confirm('Apagar esta faixa?')){ L.splice(i,1); sel.f=null; } }
+    else if(a==='cima'&&i>0){ [L[i-1],L[i]]=[L[i],L[i-1]]; sel.f=i-1; }
+    else if(a==='baixo'&&i<L.length-1){ [L[i+1],L[i]]=[L[i],L[i+1]]; sel.f=i+1; }
+    else if(!a){ sel.f=i; sel.x=null; }
+    return mudou();
+  }
+  const lp=b.closest('[data-prod]');
+  if(lp){ const i=+lp.dataset.prod, a=b.dataset.pa, L=pg.faixas[sel.f].produtos;
+    if(a==='del'){ L.splice(i,1); sel.x=null; }
+    else if(a==='cima'&&i>0){ [L[i-1],L[i]]=[L[i],L[i-1]]; sel.x=i-1; }
+    else if(a==='baixo'&&i<L.length-1){ [L[i+1],L[i]]=[L[i],L[i+1]]; sel.x=i+1; }
+    else if(!a) sel.x=i;
+    return mudou();
+  }
+  if(b.id==='btAddFaixa'){ if(pg.faixas.length>=4) return aviso('Máximo de 4 faixas por página'); pg.faixas.push(novaFaixa()); sel.f=pg.faixas.length-1; sel.x=null; mudou(); }
+  if(b.id==='btAddProd'){ const f=pg.faixas[sel.f]; f.produtos.push(novoProduto()); sel.x=f.produtos.length-1; mudou(); }
+  if(b.id==='btTiraFoto'){ pg.faixas[sel.f].produtos[sel.x].foto=null; mudou(); }
+  if(b.id==='btTiraFundo'){ const f=pg.faixas[sel.f]; f.fundo=null; f.logo=null; mudou(); }
+});
+painel.addEventListener('input', e=>{
+  const t=e.target; const pg=state.paginas[sel.p];
+  if(t.id==='inValidade'){ state.validade=t.value; salvarLocal(); renderPaginasSo(); return; }
+  if(t.dataset.f){ const f=pg.faixas[sel.f]; f[t.dataset.f] = t.dataset.f==='colunas'? +t.value : t.value; salvarLocal(); renderPaginasSo(); }
+  if(t.dataset.x){ const pr=pg.faixas[sel.f].produtos[sel.x]; pr[t.dataset.x] = t.type==='checkbox'? t.checked : t.value;
+    salvarLocal(); if(t.dataset.x==='tipo') render(); else renderPaginasSo(); }
+});
+painel.addEventListener('change', async e=>{
+  const t=e.target; if(!t.dataset.up || !t.files[0]) return;
+  const url=await lerArquivo(t.files[0]); const pg=state.paginas[sel.p];
+  if(t.dataset.up==='capa') pg.capa=url;
+  if(t.dataset.up==='logo') pg.faixas[sel.f].logo=url;
+  if(t.dataset.up==='fundo') pg.faixas[sel.f].fundo=url;
+  if(t.dataset.up==='foto') pg.faixas[sel.f].produtos[sel.x].foto=url;
+  mudou();
+});
+// redesenha só as páginas, sem perder o foco do campo que está sendo digitado
+function renderPaginasSo(){ const painelHTML=null; const ativo=document.activeElement;
+  const r=renderPainel; renderPainel=()=>{}; render(); renderPainel=r;
+  // atualiza nomes na lista sem recriar inputs
+  document.querySelectorAll('#listaPaginas li span:first-child').forEach((s,i)=>{ const p=state.paginas[i]; s.textContent=`${i+1}. ${p.tipo==='capa'?'Capa':(p.faixas.map(f=>f.fornecedor).join(', ')||'Página')}`; });
+  if(ativo) ativo.focus();
+}
+
+$('#btAddCapa').onclick=()=>{ state.paginas.push({id:uid(),tipo:'capa',capa:null,faixas:[]}); sel={p:state.paginas.length-1,f:null,x:null}; mudou(); };
+$('#btAddPag').onclick=()=>{ state.paginas.push({id:uid(),tipo:'produtos',faixas:[novaFaixa()]}); sel={p:state.paginas.length-1,f:0,x:null}; mudou(); };
+$('#btBdic').onclick=escolherBdic;
+
+/* ---------- importar planilha ---------- */
+const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim().replace(/[^a-z0-9]+/g,'_');
+const ALIAS = {pagina:['pagina','pag','page'], fornecedor:['fornecedor','marca','faixa'], codigo:['codigo','cod','cod_erp','codigo_erp'],
+  descricao:['descricao','produto','nome'], tipo:['tipo','tipo_preco'], preco:['preco','preco_normal','de','preco_de','varejo'],
+  preco2:['preco_promo','preco_cooperado','por','preco_por','cooperado'], leveQtd:['leve_qtd','leve','qtd'], leveTotal:['leve_total','leve_por','total'],
+  obs:['observacao','obs'], selo:['selo','participante']};
+function tipoDe(v, linha){ const t=norm(v);
+  if(t.startsWith('coop')) return 'cooperado'; if(t.startsWith('de')||t.includes('por')&&!t.includes('leve')) return 'depor';
+  if(t.startsWith('leve')) return 'leve'; if(t.startsWith('uni')) return 'unico';
+  if(linha.leveTotal) return 'leve'; if(linha.preco2) return 'cooperado'; return 'unico'; }
+$('#inPlanilha').addEventListener('change', async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const wb = /\.csv$/i.test(file.name) ? XLSX.read(await file.text(), {type:'string', raw:true}) : XLSX.read(await file.arrayBuffer()); const linhas=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:''});
+  if(!linhas.length) return aviso('Planilha vazia');
+  const mapa={}; Object.keys(linhas[0]).forEach(h=>{ const n=norm(h); for(const [k,al] of Object.entries(ALIAS)) if(al.includes(n)&&!mapa[k]) mapa[k]=h; });
+  if(!mapa.descricao) return aviso('Não achei a coluna "descricao" na planilha');
+  const substituir = confirm('Substituir as páginas de produtos atuais pela planilha?\n(OK = substituir, Cancelar = adicionar no fim)');
+  const capas = state.paginas.filter(p=>p.tipo==='capa');
+  const novas=[]; const porPag={};
+  linhas.forEach(l=>{ const g=k=>mapa[k]?String(l[mapa[k]]).trim():'';
+    if(!g('descricao')) return;
+    const pkey = g('pagina')||'1'; const fnome = g('fornecedor')||'Fornecedor';
+    let pg = porPag[pkey]; if(!pg){ pg = porPag[pkey] = {id:uid(), tipo:'produtos', faixas:[]}; novas.push(pg); }
+    let fx = pg.faixas.find(f=>f.fornecedor===fnome); if(!fx){ fx=novaFaixa(fnome); pg.faixas.push(fx); }
+    const base={preco:g('preco'), preco2:g('preco2'), leveTotal:g('leveTotal')};
+    fx.produtos.push({...novoProduto(), codigo:g('codigo'), nome:g('descricao'), tipo:tipoDe(g('tipo'), base),
+      preco:g('preco'), preco2:g('preco2'), leveQtd:g('leveQtd'), leveTotal:g('leveTotal'), obs:g('obs'),
+      selo: mapa.selo ? !/^(n|nao|0|false)$/i.test(norm(g('selo'))) : true});
+  });
+  // reaproveita fundo/logo/cor de faixas com o mesmo fornecedor
+  const antigas = {}; state.paginas.forEach(p=>p.faixas?.forEach(f=>antigas[f.fornecedor]=f));
+  novas.forEach(p=>p.faixas.forEach(f=>{ const a=antigas[f.fornecedor]; if(a){ f.fundo=a.fundo; f.logo=a.logo; f.corFundo=a.corFundo; f.corBalao=a.corBalao; f.lado=a.lado; } }));
+  state.paginas = substituir ? [...capas, ...novas] : [...state.paginas, ...novas];
+  sel={p:0,f:null,x:null}; e.target.value=''; mudou();
+  aviso(`${linhas.length} linhas importadas em ${novas.length} páginas`);
+});
+
+/* ---------- salvar / abrir projeto ---------- */
+function baixar(blob, nome){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
+$('#btSalvar').onclick=()=>baixar(new Blob([JSON.stringify(state)],{type:'application/json'}), `revista-coocerqui-${new Date().toISOString().slice(0,10)}.json`);
+$('#inProjeto').addEventListener('change', async e=>{ const f=e.target.files[0]; if(!f) return;
+  try{ state=JSON.parse(await f.text()); sel={p:0,f:null,x:null}; mudou(); aviso('Projeto aberto'); }catch(err){ aviso('Arquivo inválido'); } e.target.value=''; });
+
+/* ---------- exportar ---------- */
+async function capturar(escala){
+  const s=sel; sel={p:-1,f:null,x:null}; render();
+  await document.fonts.ready;
+  const canvases=[];
+  for(const el of document.querySelectorAll('.pagina')){
+    canvases.push(await html2canvas(el,{scale:escala, useCORS:true, backgroundColor:'#ffffff'}));
+  }
+  sel=s; render(); return canvases;
+}
+$('#btPdf').onclick=async()=>{
+  aviso('Gerando PDF…');
+  const cs=await capturar(3);
+  const pdf=new jspdf.jsPDF({unit:'mm', format:'a4', compress:true});
+  cs.forEach((c,i)=>{ if(i) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg',0.95),'JPEG',0,0,210,297); });
+  pdf.save('Revista Coocerqui RGB.pdf'); aviso('PDF pronto');
+};
+$('#btPng').onclick=async()=>{
+  aviso('Gerando PNGs…');
+  const cs=await capturar(3); const zip=new JSZip();
+  cs.forEach((c,i)=>zip.file(`pagina-${String(i+1).padStart(2,'0')}.png`, c.toDataURL('image/png').split(',')[1], {base64:true}));
+  baixar(await zip.generateAsync({type:'blob'}), 'Revista Coocerqui PNG.zip'); aviso('PNGs prontos');
+};
+
+render();

@@ -1,0 +1,69 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:Poppins,Arial,sans-serif;background:#eef1ee;color:#1d2b1f;font-size:13px}
+.topo{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#0f7a35;color:#fff}
+.marca{font-weight:800;font-size:17px}.marca small{font-weight:400;opacity:.8}
+.acoes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sep{width:1px;height:22px;background:#ffffff55}
+.btn{border:0;border-radius:8px;padding:7px 12px;background:#fff;color:#0f7a35;font:600 12px Poppins;cursor:pointer;text-decoration:none}
+.btn.leve{background:#ffffff22;color:#fff}.btn.destaque{background:#ffd400;color:#1d2b1f}
+.btn:hover{filter:brightness(.95)}
+.layout{display:grid;grid-template-columns:360px 1fr;height:calc(100vh - 54px)}
+.painel{overflow:auto;padding:12px;background:#fff;border-right:1px solid #d7ddd8}
+.bloco{border:1px solid #e1e6e2;border-radius:10px;padding:10px;margin-bottom:10px}
+.bloco:empty{display:none}
+.bloco h3{margin:0 0 8px;font-size:13px;color:#0f7a35;text-transform:uppercase;letter-spacing:.5px}
+.linha-titulo{display:flex;justify-content:space-between;align-items:center}
+label{display:block;font-size:11px;font-weight:600;color:#4b5a4e;margin:6px 0}
+input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid #cfd6d1;border-radius:6px;font:12px Poppins}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.grade3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.mini{border:1px solid #cfd6d1;background:#f6f8f6;border-radius:6px;padding:3px 8px;font:600 11px Poppins;cursor:pointer;margin-left:4px}
+.mini.perigo{color:#c4161c}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer;margin-bottom:3px;background:#f6f8f6}
+.lista li.ativo{background:#0f7a35;color:#fff}
+.lista li .mini{padding:1px 6px}
+.check{display:flex;align-items:center;gap:6px}.check input{width:auto;margin:0}
+.palco{overflow:auto;padding:24px;display:flex;flex-direction:column;align-items:center;gap:28px}
+.aviso{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2b1f;color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:.3s;pointer-events:none;z-index:99}
+.aviso.on{opacity:1}
+
+/* ====== PÁGINA A4 (794 x 1123 px) ====== */
+.pagina{position:relative;width:794px;height:1123px;background:#fff;overflow:hidden;box-shadow:0 4px 20px #0002;flex:none;font-family:Poppins,Arial,sans-serif}
+.pagina.selecionada{outline:4px solid #ffd400}
+.pagina .capa-img{width:100%;height:100%;object-fit:cover;display:block}
+.pagina .vazio{display:flex;height:100%;align-items:center;justify-content:center;color:#999;font-size:18px;text-align:center;padding:40px}
+.validade{position:absolute;right:4px;top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:center;white-space:nowrap;font-size:11px;font-weight:600;color:#1d2b1f;width:0;display:flex;justify-content:center;z-index:5}
+.validade span{display:block;white-space:nowrap}
+.faixas{display:flex;flex-direction:column;height:100%}
+.faixa{position:relative;flex:1;display:flex;align-items:center;gap:14px;padding:16px 34px 16px 18px;background-size:cover;background-position:center;cursor:pointer}
+.faixa.sel{box-shadow:inset 0 0 0 4px #ffd400}
+.faixa.logo-dir{flex-direction:row-reverse}
+.faixa .logo{flex:0 0 190px;display:flex;align-items:center;justify-content:center;height:100%}
+.faixa .logo img{max-width:190px;max-height:150px;object-fit:contain}
+.faixa .logo .logo-txt{font-weight:800;font-size:30px;color:#fff;text-align:center;text-shadow:0 2px 6px #0004}
+.card{flex:1;background:#fff;border-radius:18px;padding:12px 14px;display:grid;gap:10px 12px;align-content:stretch;grid-auto-rows:1fr;box-shadow:0 2px 8px #0002;height:100%}
+.prod{position:relative;display:grid;grid-template-columns:44% 56%;align-items:center;align-content:center;min-height:0;cursor:pointer;border-radius:8px}
+.prod.sel{outline:3px dashed #ffd400}
+.prod .foto{position:static;height:100%;max-height:170px;min-height:60px;display:flex;align-items:center;justify-content:center}
+.prod .foto img{max-width:100%;max-height:100%;object-fit:contain}
+.prod .foto .sem{font-size:10px;color:#aaa;border:1px dashed #ccc;border-radius:6px;padding:14px 6px;text-align:center}
+.selo{position:absolute;top:calc(50% - 60px);left:-2px;width:46px;height:46px;border-radius:50%;background:radial-gradient(#1b9a46,#0b5f2a);color:#ffe600;font-size:6.5px;font-weight:900;line-height:1.05;display:flex;align-items:center;justify-content:center;text-align:center;border:2px solid #ffe600;z-index:2;transform:rotate(-8deg)}
+.prod .info{display:flex;flex-direction:column;gap:4px;padding-left:4px}
+.prod .nome{font-weight:600;font-size:12.5px;line-height:1.12;color:#1d2b1f}
+.prod .obs{font-size:9px;font-weight:600;color:#e3121a;grid-column:1/-1;text-align:center}
+/* balões */
+.bal{--c:#1a9a3e;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.bal .peq{display:inline-flex;align-items:baseline;gap:3px;border:2px solid var(--c);color:var(--c);background:#fff;border-radius:7px;padding:1px 7px;font-weight:700;font-size:14px}
+.bal .peq small{font-size:8px}
+.bal .grande{background:var(--c);color:#fff;border-radius:9px;padding:3px 9px 4px;display:flex;flex-direction:column;min-width:108px}
+.bal .grande .rot{font-size:8.5px;font-weight:700;line-height:1.1}
+.bal .valor{display:flex;align-items:flex-start;font-weight:800;line-height:1}
+.bal .valor .rs{font-size:9px;margin:5px 4px 0 0}
+.bal .valor .int{font-size:30px;letter-spacing:-1px}
+.bal .valor .cent{font-size:13px;margin-top:3px}
+.bal .linha{display:flex;gap:4px;align-items:center}
+.bal .leve{border:2px solid var(--c);border-radius:7px;color:var(--c);font-weight:800;font-size:9px;line-height:1.05;padding:2px 6px;background:#fff}
+.bal .leve b{font-size:12px}
+.bal.unico .valor .int{font-size:40px;color:var(--c)}
+.bal.unico .valor .rs,.bal.unico .valor .cent{color:var(--c)}
+.bal .de{font-size:9px;font-weight:800;color:var(--c)}

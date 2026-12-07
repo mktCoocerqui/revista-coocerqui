@@ -1,0 +1,9 @@
+pagina;fornecedor;codigo;descricao;tipo;preco;preco_promo;leve_qtd;leve_total;observacao;selo
+1;Frinni;12345;Panceta Suína Temperada Frinni Kg;de/por;41,99;39,99;;;;sim
+1;Frinni;12346;Linguiça Suína Cuiabana Frinni 500g;de/por;22,99;19,99;;;;sim
+1;Venturelli;22001;Farinha de Trigo Venturelli 1Kg;cooperado;5,69;5,29;;;;sim
+1;Venturelli;22002;Farinha de Trigo Venturelli 5Kg;cooperado;27,99;25,99;;;;sim
+2;Fugini;33001;Passata Rústica Fugini Sachê 300g;leve;4,39;3,99;2;7,98;;nao
+2;Fugini;33002;Ketchup Fugini Original Sc 180g;leve;3,49;2,99;2;5,98;;nao
+2;Heinz;34001;Ketchup Heinz 397g;cooperado;15,89;14,99;;;;sim
+2;Heinz;34002;Maionese Heinz 400g;cooperado;14,89;14,59;;;Exceto loja Pereira Ignácio;sim
