@@ -89,7 +89,7 @@ function render(){
             ${pr.obs?`<div class="obs">${esc(pr.obs)}</div>`:''}</div>`; }).join('');
         const cardHTML = `<div class="card ${col>=3?'compacto':''} ${col>=4?'mini4':''}" style="--col:${col}">${prods||''}</div>`;
         const relCard = f.cardRel ? `<div class="card-rel" style="left:${f.cardRel[0]}%;top:${f.cardRel[1]}%;width:${f.cardRel[2]}%;height:${f.cardRel[3]}%">${cardHTML}</div>` : '';
-        if(pg.fundo && f.cheia && f.rect){ const [x,y,w,h]=f.rect;
+        if(pg.fundo && f.cheia && f.rect){ const [x,y,w]=f.rect; const h = f.alturaFaixa ? Math.round(w*f.alturaFaixa/794) : f.rect[3];
           return `<div class="faixa livre cheia ${pi===sel.p&&fi===sel.f?'sel':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-image:url(${f.fundoFaixa})" data-p="${pi}" data-f="${fi}">${relCard}<span class="alca"></span></div>`; }
         if(!pg.fundo && f.fundoFaixa && f.cardRel && !f.fundo){
           return `<div class="faixa com-img ${pi===sel.p&&fi===sel.f?'sel':''}" style="background-image:url(${f.fundoFaixa});height:${f.alturaFaixa||280}px" data-p="${pi}" data-f="${fi}">${relCard}</div>`; }
@@ -242,8 +242,8 @@ function abrirGaleriaFaixas(){
   g.classList.add('on'); }
 function adicionarFaixa(i){
   const pg=state.paginas[sel.p]; const f = i<0 ? novaFaixa() : faixaDoModelo(modelos.faixas[i].fornecedor);
-  if(pg.fundo){ const ys=pg.faixas.filter(x=>x.rect).map(x=>x.rect[1]+x.rect[3]); const y=Math.min(1123-140, ys.length?Math.max(...ys)+8:20);
-    f.cheia=true; f.rect=[0,y,794,Math.min(f.alturaFaixa||280,1123-y)]; if(!f.fundoFaixa){ f.fundoFaixa=''; f.cardRel=[3,6,94,88]; } }
+  if(pg.fundo){ const ys=pg.faixas.filter(x=>x.rect).map(x=>x.rect[1]+x.rect[3]); const alt=f.alturaFaixa||280; const y=Math.max(0,Math.min(1123-alt, ys.length?Math.max(...ys)+8:20));
+    f.cheia=true; f.rect=[0,y,794,alt]; if(!f.fundoFaixa){ f.fundoFaixa=''; f.cardRel=[3,6,94,88]; } }
   pg.faixas.push(f); sel.f=pg.faixas.length-1; sel.x=null; mudou();
   if(pg.fundo) aviso('Faixa adicionada: ligue o ✋ Mover para posicionar');
 }
