@@ -292,15 +292,7 @@ $('#galeria').addEventListener('click', async e=>{
   const g=$('#galeria');
   if(e.target.closest('.input-nome')){ e.stopPropagation(); return; }
   const rn=e.target.closest('[data-renomear]');
-  if(rn){ e.stopPropagation(); const cartao=rn.closest('.cartao-modelo'); const span=cartao.querySelector('.nome-pg');
-    const inp=document.createElement('input'); inp.className='input-nome'; inp.value=span.textContent; span.replaceWith(inp); inp.focus(); inp.select();
-    const salvar=async()=>{ const nome=inp.value.trim()||span.textContent; span.textContent=nome; inp.replaceWith(span);
-      const [tipo,id]=rn.dataset.renomear.split(':');
-      if(tipo==='minha'){ const p=minhasPaginas.find(x=>x.id===id); p.nome=nome; await DB.salvar(p); }
-      else { const m=modelos.paginas[+id]; nomesBib[m.hash||id]=nome; try{ localStorage.setItem('revistaNomesBib',JSON.stringify(nomesBib)); }catch(e){} }
-      aviso('Nome alterado'); };
-    inp.addEventListener('keydown',ev=>{ ev.stopPropagation(); if(ev.key==='Enter') inp.blur(); if(ev.key==='Escape'){ inp.value=span.textContent; inp.blur(); } });
-    inp.addEventListener('blur',salvar,{once:true}); return; }
+  if(rn){ e.stopPropagation(); abrirRenomear(rn.dataset.renomear, rn.closest('.cartao-modelo')); return; }
   const ln=e.target.closest('[data-lernomes]');
   if(ln){ e.stopPropagation(); const p=minhasPaginas.find(x=>x.id===ln.dataset.lernomes); const span=ln.closest('.cartao-modelo').querySelector('.nome-pg');
     span.textContent='Lendo fornecedores…';
@@ -358,6 +350,33 @@ let nomesBib={}; try{ nomesBib=JSON.parse(localStorage.getItem('revistaNomesBib'
 const nomeBib=(m,i)=>nomesBib[m.hash||i]||m.nome;
 DB.todas().then(l=>minhasPaginas=l).catch(()=>{});
 
+function abrirRenomear(chave, cartao){
+  const [tipo,id]=chave.split(':'); const m=$('#renomear');
+  const p = tipo==='minha' ? minhasPaginas.find(x=>x.id===id) : modelos.paginas[+id];
+  const nomeAtual = tipo==='minha' ? p.nome : nomeBib(p,+id);
+  const img = tipo==='minha' ? p.previa : 'modelos/'+(p.fundo||p.previa);
+  const faixas = tipo==='minha' ? p.faixas : [];
+  m.querySelector('.r-pagina').src=img;
+  m.querySelector('.r-campos').innerHTML = `<label class="r-rot">Nome da página<input class="r-nome" value="${esc(nomeAtual)}"></label>
+    ${faixas.length?`<div class="r-sub">Fornecedores de cada faixa</div>`+faixas.map((f,i)=>`<div class="r-faixa"><img src="${f.faixaImg}"><input data-i="${i}" value="${esc(f.fornecedor)}" placeholder="Nome do fornecedor"></div>`).join('')
+      +`<label class="check r-auto"><input type="checkbox" class="r-junta" checked> Nome da página = nomes dos fornecedores</label>`:''}`;
+  const nomeIn=m.querySelector('.r-nome'), junta=m.querySelector('.r-junta');
+  const atualizaNome=()=>{ if(junta?.checked){ const ns=[...m.querySelectorAll('.r-faixa input')].map(x=>x.value.trim()).filter(v=>v&&!/^Faixa \d+$/.test(v)); if(ns.length) nomeIn.value=ns.join(', '); } };
+  m.querySelectorAll('.r-faixa input').forEach(x=>x.addEventListener('input',atualizaNome));
+  nomeIn.addEventListener('input',()=>{ if(junta) junta.checked=false; });
+  m.classList.add('on'); setTimeout(()=>(m.querySelector('.r-faixa input')||nomeIn).focus(),50);
+  m.onclick=async ev=>{
+    if(ev.target===m || ev.target.closest('.r-cancelar')){ m.classList.remove('on'); return; }
+    if(!ev.target.closest('.r-salvar')) return;
+    const nome=nomeIn.value.trim()||nomeAtual;
+    if(tipo==='minha'){ m.querySelectorAll('.r-faixa input').forEach(x=>{ const f=p.faixas[+x.dataset.i]; const v=x.value.trim(); if(v){ f.fornecedor=v; f.reconhecido = /^Faixa \d+$/.test(v)?null:'manual'; } });
+      p.nome=nome; await DB.salvar(p); }
+    else { nomesBib[p.hash||id]=nome; try{ localStorage.setItem('revistaNomesBib',JSON.stringify(nomesBib)); }catch(e){} }
+    const span=cartao?.querySelector('.nome-pg'); if(span) span.textContent=nome;
+    m.classList.remove('on'); aviso('Nomes salvos');
+  };
+  m.onkeydown=ev=>{ if(ev.key==='Escape') m.classList.remove('on'); if(ev.key==='Enter') m.querySelector('.r-salvar').click(); };
+}
 function perguntar(texto, opcoes){
   return new Promise(ok=>{ const m=$('#pergunta'); m.querySelector('.p-texto').textContent=texto;
     m.querySelector('.p-botoes').innerHTML = opcoes.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('') + '<button data-v="" class="p-cancelar">Cancelar</button>';
@@ -412,8 +431,9 @@ async function assinaturasBiblioteca(){
 }
 async function reconhecerFornecedor(stripCanvas, cardRel){
   const bib=[...await assinaturasBiblioteca(), ...await assinaturasAprendidas()]; const a=assinatura(stripCanvas,cardRel);
-  let melhor=null; for(const b of bib){ const d=distancia(a,b.ass); if(!melhor||d<melhor.d) melhor={d,nome:b.nome}; }
-  if(melhor && melhor.d<22) return {nome:melhor.nome, como:'imagem'};
+  const ds=bib.map(b=>({d:distancia(a,b.ass),nome:b.nome})).sort((x,y)=>x.d-y.d);
+  const melhor=ds[0], segundo=ds.find(x=>x.nome!==melhor?.nome);
+  if(melhor && melhor.d<14 && (!segundo || segundo.d-melhor.d>4)) return {nome:melhor.nome, como:'imagem'};
   return null;
 }
 

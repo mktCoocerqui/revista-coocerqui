@@ -143,3 +143,19 @@ input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid
 .input-nome{width:calc(100% - 30px);font:600 11px Poppins;padding:4px 6px;margin:0}
 .ler-nomes{position:absolute;bottom:8px;right:40px;font-style:normal;background:#fff;border-radius:6px;padding:2px 5px;box-shadow:0 1px 4px #0002;cursor:pointer;font-size:12px}
 .cartao-minha .nome-pg{padding-right:64px}
+
+#renomear{z-index:70}
+.janela.renomear{width:min(1100px,96vw)}
+.r-corpo{display:grid;grid-template-columns:minmax(280px,42%) 1fr;gap:18px;margin-top:10px;max-height:80vh}
+.r-pagina{width:100%;max-height:78vh;object-fit:contain;border-radius:8px;box-shadow:0 2px 10px #0002}
+.r-lado{display:flex;flex-direction:column;min-height:0}
+.r-campos{overflow:auto;padding-right:4px}
+.r-rot{font-size:13px}.r-rot input{font-size:16px;padding:10px;font-weight:600}
+.r-sub{font-weight:700;color:#0f7a35;margin:14px 0 6px;font-size:13px}
+.r-faixa{display:grid;grid-template-columns:55% 1fr;gap:10px;align-items:center;margin-bottom:8px}
+.r-faixa img{width:100%;border-radius:6px;box-shadow:0 1px 4px #0002}
+.r-faixa input{font-size:15px;padding:9px;font-weight:600}
+.r-auto{margin-top:8px;font-size:12px}
+.r-acoes{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.r-acoes button{border:0;border-radius:8px;padding:10px 18px;font:700 13px Poppins;cursor:pointer;background:#eef1ee}
+.r-acoes .r-salvar{background:#0f7a35;color:#fff}
