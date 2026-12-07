@@ -359,25 +359,41 @@ function abrirRenomear(chave, cartao){
   const img = tipo==='minha' ? p.previa : 'modelos/'+(p.fundo||p.previa);
   const faixas = tipo==='minha' ? p.faixas : [];
   m.querySelector('.r-pagina').src=img;
+  const conhecidos=[...new Set([...modelos.faixas.map(f=>f.fornecedor).filter(n=>!/ \d+$/.test(n)), ...minhasPaginas.flatMap(p=>p.faixas.flatMap(f=>f.fornecedores||[]))])].sort((x,y)=>x.localeCompare(y,'pt'));
+  const tagsDe=f=> f.fornecedores || (/^Faixa \d+$/.test(f.fornecedor)?[]:f.fornecedor.split(' / ').filter(Boolean));
   m.querySelector('.r-campos').innerHTML = `<label class="r-rot">Nome da página<input class="r-nome" value="${esc(nomeAtual)}"></label>
-    ${faixas.length?`<div class="r-sub">Fornecedores de cada faixa</div>`+faixas.map((f,i)=>`<div class="r-faixa"><img src="${f.faixaImg}"><input data-i="${i}" value="${esc(f.fornecedor)}" placeholder="Nome do fornecedor"></div>`).join('')
+    <datalist id="listaFornecedores">${conhecidos.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+    ${faixas.length?`<div class="r-sub">Fornecedores de cada faixa</div>`+faixas.map((f,i)=>`<div class="r-faixa" data-i="${i}"><img src="${f.faixaImg}">
+      <div class="tags">${tagsDe(f).map(t=>`<span class="tag">${esc(t)}<b title="Tirar">✕</b></span>`).join('')}<input list="listaFornecedores" placeholder="+ adicionar"></div></div>`).join('')
       +`<label class="check r-auto"><input type="checkbox" class="r-junta" checked> Nome da página = nomes dos fornecedores</label>`:''}`;
   const nomeIn=m.querySelector('.r-nome'), junta=m.querySelector('.r-junta');
-  const atualizaNome=()=>{ if(junta?.checked){ const ns=[...m.querySelectorAll('.r-faixa input')].map(x=>x.value.trim()).filter(v=>v&&!/^Faixa \d+$/.test(v)); if(ns.length) nomeIn.value=ns.join(', '); } };
-  m.querySelectorAll('.r-faixa input').forEach(x=>x.addEventListener('input',atualizaNome));
+  const tagsDaLinha=l=>[...l.querySelectorAll('.tag')].map(t=>t.firstChild.textContent);
+  const atualizaNome=()=>{ if(junta?.checked){ const ns=[...new Set([...m.querySelectorAll('.r-faixa')].flatMap(tagsDaLinha))]; if(ns.length) nomeIn.value=ns.join(', '); } };
+  const addTag=(inp)=>{ const v=inp.value.replace(/,$/,'').trim(); if(!v) return; const box=inp.parentElement;
+    if(!tagsDaLinha(box).some(t=>t.toLowerCase()===v.toLowerCase())){ const t=document.createElement('span'); t.className='tag'; t.innerHTML=`${esc(v)}<b title="Tirar">✕</b>`; box.insertBefore(t,inp); }
+    inp.value=''; atualizaNome(); };
+  m.querySelectorAll('.tags input').forEach(inp=>{
+    inp.addEventListener('keydown',ev=>{ ev.stopPropagation();
+      if(ev.key==='Enter'||ev.key===','){ ev.preventDefault(); addTag(inp); }
+      else if(ev.key==='Backspace' && !inp.value){ const ts=inp.parentElement.querySelectorAll('.tag'); ts[ts.length-1]?.remove(); atualizaNome(); }
+      else if(ev.key==='Escape') m.classList.remove('on'); });
+    inp.addEventListener('change',()=>{ if(conhecidos.includes(inp.value.trim())) addTag(inp); });
+    inp.addEventListener('blur',()=>addTag(inp)); });
+  m.querySelector('.r-campos').addEventListener('click',ev=>{ const x=ev.target.closest('.tag b'); if(x){ x.parentElement.remove(); atualizaNome(); } });
   nomeIn.addEventListener('input',()=>{ if(junta) junta.checked=false; });
-  m.classList.add('on'); setTimeout(()=>(m.querySelector('.r-faixa input')||nomeIn).focus(),50);
+  m.classList.add('on'); setTimeout(()=>(m.querySelector('.tags input')||nomeIn).focus(),50);
   m.onclick=async ev=>{
     if(ev.target===m || ev.target.closest('.r-cancelar')){ m.classList.remove('on'); return; }
     if(!ev.target.closest('.r-salvar')) return;
     const nome=nomeIn.value.trim()||nomeAtual;
-    if(tipo==='minha'){ m.querySelectorAll('.r-faixa input').forEach(x=>{ const f=p.faixas[+x.dataset.i]; const v=x.value.trim(); if(v){ f.fornecedor=v; f.reconhecido = /^Faixa \d+$/.test(v)?null:'manual'; } });
+    if(tipo==='minha'){ m.querySelectorAll('.tags input').forEach(addTag); m.querySelectorAll('.r-faixa').forEach(l=>{ const f=p.faixas[+l.dataset.i]; const ts=tagsDaLinha(l);
+        f.fornecedores=ts; f.fornecedor = ts.length? ts.join(' / ') : `Faixa ${+l.dataset.i+1}`; f.reconhecido = ts.length?'manual':null; });
       p.nome=nome; await DB.salvar(p); }
     else { nomesBib[p.hash||id]=nome; try{ localStorage.setItem('revistaNomesBib',JSON.stringify(nomesBib)); }catch(e){} }
     const span=cartao?.querySelector('.nome-pg'); if(span) span.textContent=nome;
     m.classList.remove('on'); aviso('Nomes salvos');
   };
-  m.onkeydown=ev=>{ if(ev.key==='Escape') m.classList.remove('on'); if(ev.key==='Enter') m.querySelector('.r-salvar').click(); };
+  m.onkeydown=ev=>{ if(ev.key==='Escape') m.classList.remove('on'); if(ev.key==='Enter' && ev.target===nomeIn) m.querySelector('.r-salvar').click(); };
 }
 function perguntar(texto, opcoes){
   return new Promise(ok=>{ const m=$('#pergunta'); m.querySelector('.p-texto').textContent=texto;
