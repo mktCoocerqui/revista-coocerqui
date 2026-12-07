@@ -114,3 +114,12 @@ input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid
 
 .lista li[draggable]{cursor:grab}
 .lista li.alvo{outline:2px dashed #ffd400}
+
+.add-faixa-pg{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;border:2px dashed #c9d2cb;margin:10px;border-radius:12px;background:#fafcfa}
+.add-faixa-pg.cheio{flex:1}
+.add-titulo{font-size:20px;font-weight:700;color:#7a887d}
+.add-botoes{display:flex;gap:10px}
+.add-botoes button{border:0;border-radius:10px;padding:12px 18px;font:700 14px Poppins;cursor:pointer;background:#0f7a35;color:#fff}
+.add-botoes button+button{background:#ffd400;color:#1d2b1f}
+.exportando .add-faixa-pg{display:none}
+.modo-mover .faixa.com-img .card-rel{cursor:move;outline:2px dashed #ffd400}

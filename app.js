@@ -101,7 +101,9 @@ function render(){
           <div class="logo">${f.logo?`<img src="${f.logo}">`:`<div class="logo-txt">${esc(f.fornecedor)}</div>`}</div>
           <div class="card ${col>=3?'compacto':''} ${col>=4?'mini4':''}" style="--col:${col}">${prods||'<div class="vazio" style="font-size:12px">Adicione produtos</div>'}</div></div>`;
       }).join('');
-      el.innerHTML = (pg.fundo?`<img class="capa-img" src="${pg.fundo}" style="position:absolute;inset:0">`:'') + `<div class="faixas ${pg.fundo?'sobre-fundo':''}">${fx||'<div class="vazio">Página vazia<br><small>Adicione faixas de fornecedor</small></div>'}</div>
+      el.innerHTML = (pg.fundo?`<img class="capa-img" src="${pg.fundo}" style="position:absolute;inset:0">`:'') + `<div class="faixas ${pg.fundo?'sobre-fundo':''}">${fx||''}${pg.faixas.length<5 && !pg.fundo ? `<div class="add-faixa-pg ${fx?'':'cheio'}" data-p="${pi}">
+          ${fx?'':'<div class="add-titulo">Página em branco</div>'}
+          <div class="add-botoes"><button data-addfx="existente">＋ Faixa existente</button><button data-addfx="nova">⬆ Subir faixa nova</button></div></div>`:''}</div>
         ${state.validade?`<div class="validade"><span>${esc(state.validade)}</span></div>`:''}`;
     }
     palco.appendChild(el);
@@ -111,6 +113,10 @@ function render(){
 
 $('#palco').addEventListener('click', e=>{
   document.activeElement?.blur?.();
+  const bt=e.target.closest('[data-addfx]');
+  if(bt){ sel={p:+bt.closest('.add-faixa-pg').dataset.p,f:null,x:null};
+    if(state.paginas[sel.p].faixas.length>=5) return aviso('Máximo de 5 faixas por página');
+    if(bt.dataset.addfx==='existente'){ render(); abrirGaleriaFaixas(); } else $('#inFaixaNova').click(); return; }
   const pr=e.target.closest('.prod'), fx=e.target.closest('.faixa'), pg=e.target.closest('.pagina');
   if(pr) sel={p:+pr.dataset.p, f:+pr.dataset.f, x:+pr.dataset.x};
   else if(fx) sel={p:+fx.dataset.p, f:+fx.dataset.f, x:null};
@@ -214,7 +220,7 @@ painel.addEventListener('dragend', ()=>{ arrastandoFaixa=null; document.querySel
 painel.addEventListener('input', e=>{
   const t=e.target; const pg=state.paginas[sel.p];
   if(t.id==='inValidade'){ state.validade=t.value; salvarLocal(); renderPaginasSo(); return; }
-  if(t.dataset.f){ const f=pg.faixas[sel.f]; f[t.dataset.f] = t.dataset.f==='colunas'? +t.value : t.value; salvarLocal(); renderPaginasSo(); }
+  if(t.dataset.f){ const f=pg.faixas[sel.f]; if(t.dataset.f==='lado' && f.cardRel && f.lado!==t.value){ f.cardRel[0]=+(100-f.cardRel[0]-f.cardRel[2]).toFixed(2); } f[t.dataset.f] = t.dataset.f==='colunas'? +t.value : t.value; if(t.dataset.f==='lado'){ salvarLocal(); render(); return; } salvarLocal(); renderPaginasSo(); }
   if(t.dataset.x){ const pr=pg.faixas[sel.f].produtos[sel.x]; pr.exemplo=false; pr[t.dataset.x] = t.type==='checkbox'? t.checked : t.value;
     salvarLocal(); if(t.dataset.x==='tipo') render(); else renderPaginasSo(); }
 });
@@ -290,7 +296,7 @@ $('#galeria').addEventListener('click', e=>{
     g.classList.remove('on'); mudou(); setTimeout(()=>document.querySelectorAll('.pagina')[sel.p]?.scrollIntoView({behavior:'smooth'}),50); return; }
   if(e.target===g || e.target.closest('.fechar')) g.classList.remove('on');
 });
-$('#btAddPag').onclick=()=>{ state.paginas.push({id:uid(),tipo:'produtos',faixas:[novaFaixa()]}); sel={p:state.paginas.length-1,f:0,x:null}; mudou(); };
+$('#btAddPag').onclick=()=>{ state.paginas.push({id:uid(),tipo:'produtos',faixas:[]}); sel={p:state.paginas.length-1,f:null,x:null}; mudou(); };
 $('#btBdic').onclick=escolherBdic;
 
 /* ---------- modelos (pasta modelos/ do repositório) ---------- */
@@ -369,13 +375,13 @@ $('#inProjeto').addEventListener('change', async e=>{ const f=e.target.files[0];
 
 /* ---------- exportar ---------- */
 async function capturar(escala){
-  const s=sel; sel={p:-1,f:null,x:null}; const mv=document.body.classList.contains('modo-mover'); document.body.classList.remove('modo-mover'); render();
+  document.body.classList.add('exportando'); const s=sel; sel={p:-1,f:null,x:null}; const mv=document.body.classList.contains('modo-mover'); document.body.classList.remove('modo-mover'); render();
   await document.fonts.ready;
   const canvases=[];
   for(const el of document.querySelectorAll('.pagina')){
     canvases.push(await html2canvas(el,{scale:escala, useCORS:true, backgroundColor:'#ffffff'}));
   }
-  sel=s; if(mv) document.body.classList.add('modo-mover'); render(); return canvases;
+  document.body.classList.remove('exportando'); sel=s; if(mv) document.body.classList.add('modo-mover'); render(); return canvases;
 }
 $('#btPdf').onclick=async()=>{
   aviso('Gerando PDF…');
@@ -399,6 +405,9 @@ $('#palco').addEventListener('pointerdown', e=>{
   document.activeElement?.blur?.();
   if(!mover) return;
   const alca=e.target.closest('.alca'), pr=e.target.closest('.prod'), fx=e.target.closest('.faixa.livre');
+  const cr=e.target.closest('.faixa.com-img .card-rel');
+  if(cr && !pr){ e.preventDefault(); const fel=cr.closest('.faixa'); const f=state.paginas[+fel.dataset.p].faixas[+fel.dataset.f];
+    arr={tipo:'cardrel', el:cr, f, x0:e.clientX, y0:e.clientY, r:[...f.cardRel], W:fel.clientWidth, H:fel.clientHeight}; return; }
   if(!alca && !pr && !fx) return;
   e.preventDefault();
   const pg=state.paginas[+(pr||fx||alca.closest('.faixa')).dataset.p];
@@ -412,6 +421,7 @@ window.addEventListener('pointermove', e=>{
   if(arr.tipo==='prod'){ arr.p.dx=Math.round(arr.dx+dx); arr.p.dy=Math.round(arr.dy+dy); arr.el.style.transform=`translate(${arr.p.dx}px,${arr.p.dy}px)`; }
   if(arr.tipo==='card'){ const r=arr.f.rect; r[0]=Math.round(arr.r[0]+dx); r[1]=Math.round(arr.r[1]+dy); arr.el.style.left=(r[0]-2)+'px'; arr.el.style.top=(r[1]-2)+'px'; }
   if(arr.tipo==='tam'){ const r=arr.f.rect; r[2]=Math.max(120,Math.round(arr.r[2]+dx)); r[3]=arr.f.cheia&&arr.f.alturaFaixa ? Math.round(r[2]*arr.f.alturaFaixa/794) : Math.max(80,Math.round(arr.r[3]+dy)); arr.el.style.width=(r[2]+4)+'px'; arr.el.style.height=(r[3]+4)+'px'; }
+  if(arr.tipo==='cardrel'){ const r=arr.f.cardRel; r[0]=+(arr.r[0]+dx/arr.W*100).toFixed(2); r[1]=+(arr.r[1]+dy/arr.H*100).toFixed(2); arr.el.style.left=r[0]+'%'; arr.el.style.top=r[1]+'%'; }
   arr.mexeu = arr.mexeu || Math.abs(dx)+Math.abs(dy)>3;
 });
 window.addEventListener('pointerup', ()=>{ if(!arr) return; const m=arr.mexeu; arr=null; if(m){ salvarLocal(); bloquearClique=true; setTimeout(()=>bloquearClique=false,50); render(); } });
@@ -435,6 +445,19 @@ document.addEventListener('keydown', e=>{
     if(sel.x!=null && pg.faixas?.[sel.f]?.produtos[sel.x]){ e.preventDefault(); const L=pg.faixas[sel.f].produtos; L.splice(sel.x,1); sel.x = L.length? Math.min(sel.x, L.length-1) : null; mudou(); aviso('Produto apagado (Ctrl+Z desfaz)'); }
     else if(sel.f!=null && pg.faixas?.[sel.f]){ e.preventDefault(); if(confirm('Apagar a faixa inteira "'+pg.faixas[sel.f].fornecedor+'"?')){ pg.faixas.splice(sel.f,1); sel.f=null; mudou(); } }
   }
+});
+
+/* faixa nova a partir de uma imagem enviada */
+$('#inFaixaNova').addEventListener('change', async e=>{
+  const file=e.target.files[0]; if(!file) return; const url=await lerArquivo(file);
+  const img=new Image(); img.onload=()=>{
+    const pg=state.paginas[sel.p]; const f=novaFaixa(file.name.replace(/\.[^.]+$/,''));
+    f.fundoFaixa=url; f.alturaFaixa=Math.round(794*img.naturalHeight/img.naturalWidth); f.cardRel=[30,7,66,86];
+    for(let i=0;i<4;i++) f.produtos.push({...novoProduto(), nome:'Nome do produto', exemplo:true});
+    if(pg.fundo){ const ys=pg.faixas.filter(x=>x.rect).map(x=>x.rect[1]+x.rect[3]); f.cheia=true; f.rect=[0,Math.max(0,Math.min(1123-f.alturaFaixa, ys.length?Math.max(...ys):0)),794,f.alturaFaixa]; }
+    pg.faixas.push(f); sel.f=pg.faixas.length-1; sel.x=null; mudou();
+    aviso('Faixa nova adicionada: ajuste o nome, o lado do card e os produtos no painel');
+  }; img.src=url; e.target.value='';
 });
 
 registrar();
