@@ -108,3 +108,6 @@ input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid
 .card-rel .card{width:100%;height:100%;box-shadow:none;padding:8px 10px}
 .galeria .grade-modelos:has(.cartao-faixa){grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .cartao-faixa img,.faixa-previa{aspect-ratio:794/280 !important;object-fit:cover}
+
+.faixa.com-img{flex:0 0 auto}
+.faixas{overflow:hidden}

@@ -92,7 +92,7 @@ function render(){
         if(pg.fundo && f.cheia && f.rect){ const [x,y,w,h]=f.rect;
           return `<div class="faixa livre cheia ${pi===sel.p&&fi===sel.f?'sel':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-image:url(${f.fundoFaixa})" data-p="${pi}" data-f="${fi}">${relCard}<span class="alca"></span></div>`; }
         if(!pg.fundo && f.fundoFaixa && f.cardRel && !f.fundo){
-          return `<div class="faixa com-img ${pi===sel.p&&fi===sel.f?'sel':''}" style="background-image:url(${f.fundoFaixa})" data-p="${pi}" data-f="${fi}">${relCard}</div>`; }
+          return `<div class="faixa com-img ${pi===sel.p&&fi===sel.f?'sel':''}" style="background-image:url(${f.fundoFaixa});height:${f.alturaFaixa||280}px" data-p="${pi}" data-f="${fi}">${relCard}</div>`; }
         if(pg.fundo && f.rect){ const [x,y,w,h]=f.rect;
           return `<div class="faixa livre ${pi===sel.p&&fi===sel.f?'sel':''}" style="left:${x-2}px;top:${y-2}px;width:${w+4}px;height:${h+4}px" data-p="${pi}" data-f="${fi}">
             <div class="card ${col>=3?'compacto':''} ${col>=4?'mini4':''}" style="--col:${col}">${prods||''}</div><span class="alca"></span></div>`; }
@@ -378,7 +378,7 @@ window.addEventListener('pointermove', e=>{
   if(!arr) return; const dx=e.clientX-arr.x0, dy=e.clientY-arr.y0;
   if(arr.tipo==='prod'){ arr.p.dx=Math.round(arr.dx+dx); arr.p.dy=Math.round(arr.dy+dy); arr.el.style.transform=`translate(${arr.p.dx}px,${arr.p.dy}px)`; }
   if(arr.tipo==='card'){ const r=arr.f.rect; r[0]=Math.round(arr.r[0]+dx); r[1]=Math.round(arr.r[1]+dy); arr.el.style.left=(r[0]-2)+'px'; arr.el.style.top=(r[1]-2)+'px'; }
-  if(arr.tipo==='tam'){ const r=arr.f.rect; r[2]=Math.max(120,Math.round(arr.r[2]+dx)); r[3]=Math.max(80,Math.round(arr.r[3]+dy)); arr.el.style.width=(r[2]+4)+'px'; arr.el.style.height=(r[3]+4)+'px'; }
+  if(arr.tipo==='tam'){ const r=arr.f.rect; r[2]=Math.max(120,Math.round(arr.r[2]+dx)); r[3]=arr.f.cheia&&arr.f.alturaFaixa ? Math.round(r[2]*arr.f.alturaFaixa/794) : Math.max(80,Math.round(arr.r[3]+dy)); arr.el.style.width=(r[2]+4)+'px'; arr.el.style.height=(r[3]+4)+'px'; }
   arr.mexeu = arr.mexeu || Math.abs(dx)+Math.abs(dy)>3;
 });
 window.addEventListener('pointerup', ()=>{ if(!arr) return; const m=arr.mexeu; arr=null; if(m){ salvarLocal(); bloquearClique=true; setTimeout(()=>bloquearClique=false,50); render(); } });
