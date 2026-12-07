@@ -90,3 +90,7 @@ input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid
 .cartao-modelo:hover{border-color:#0f7a35;transform:translateY(-2px)}
 .cartao-modelo img{width:100%;aspect-ratio:794/1123;object-fit:cover;border-radius:6px;background:#ddd}
 .sem-previa{aspect-ratio:794/1123;background:#ddd;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#888}
+
+.faixas.sobre-fundo{position:absolute;inset:0;display:block}
+.faixa.livre{position:absolute;padding:0;background:none}
+.faixa.livre .card{box-shadow:none;padding:8px 10px}

@@ -450,7 +450,34 @@
     "Rosaves",
     "SulBeef"
    ],
-   "previa": "previas/01.jpg"
+   "previa": "previas/01.jpg",
+   "fundo": "fundos/01.jpg",
+   "rects": [
+    [
+     248,
+     10,
+     532,
+     262
+    ],
+    [
+     18,
+     300,
+     603,
+     244
+    ],
+    [
+     275,
+     574,
+     479,
+     255
+    ],
+    [
+     44,
+     863,
+     450,
+     241
+    ]
+   ]
   },
   {
    "nome": "02 Limpeza & Qualidade",
@@ -460,7 +487,34 @@
     "Limpeza 3",
     "Limpeza 4"
    ],
-   "previa": "previas/02.jpg"
+   "previa": "previas/02.jpg",
+   "fundo": "fundos/02.jpg",
+   "rects": [
+    [
+     26,
+     409,
+     746,
+     159
+    ],
+    [
+     27,
+     585,
+     746,
+     159
+    ],
+    [
+     24,
+     768,
+     746,
+     158
+    ],
+    [
+     23,
+     951,
+     746,
+     159
+    ]
+   ]
   },
   {
    "nome": "03 Fugini, Heinz, Parati, Marpa",
@@ -470,7 +524,34 @@
     "Parati",
     "Marpa"
    ],
-   "previa": "previas/03.jpg"
+   "previa": "previas/03.jpg",
+   "fundo": "fundos/03.jpg",
+   "rects": [
+    [
+     292,
+     18,
+     464,
+     247
+    ],
+    [
+     45,
+     298,
+     527,
+     247
+    ],
+    [
+     262,
+     576,
+     491,
+     251
+    ],
+    [
+     40,
+     868,
+     524,
+     235
+    ]
+   ]
   },
   {
    "nome": "04 Piracanjuba, 3 Corações, Doces Léo, Basilar",
@@ -480,7 +561,34 @@
     "Doces Léo",
     "Basilar"
    ],
-   "previa": "previas/04.jpg"
+   "previa": "previas/04.jpg",
+   "fundo": "fundos/04.jpg",
+   "rects": [
+    [
+     302,
+     15,
+     464,
+     247
+    ],
+    [
+     79,
+     299,
+     528,
+     244
+    ],
+    [
+     220,
+     584,
+     509,
+     235
+    ],
+    [
+     55,
+     858,
+     500,
+     245
+    ]
+   ]
   },
   {
    "nome": "05 Leão, Yoki, Castelo",
@@ -489,7 +597,28 @@
     "Yoki",
     "Castelo"
    ],
-   "previa": "previas/05.jpg"
+   "previa": "previas/05.jpg",
+   "fundo": "fundos/05.jpg",
+   "rects": [
+    [
+     287,
+     16,
+     465,
+     247
+    ],
+    [
+     59,
+     294,
+     464,
+     248
+    ],
+    [
+     272,
+     575,
+     466,
+     249
+    ]
+   ]
   },
   {
    "nome": "06 Kinino, Diza, Melaré, Sadia",
@@ -499,7 +628,34 @@
     "Melaré",
     "Sadia"
    ],
-   "previa": "previas/06.jpg"
+   "previa": "previas/06.jpg",
+   "fundo": "fundos/06.jpg",
+   "rects": [
+    [
+     259,
+     14,
+     465,
+     247
+    ],
+    [
+     135,
+     296,
+     465,
+     248
+    ],
+    [
+     255,
+     575,
+     464,
+     248
+    ],
+    [
+     37,
+     860,
+     521,
+     247
+    ]
+   ]
   },
   {
    "nome": "07 Chef Chips, Mars, Fini, Elma Chips",
@@ -509,7 +665,34 @@
     "Fini",
     "Elma Chips"
    ],
-   "previa": "previas/07.jpg"
+   "previa": "previas/07.jpg",
+   "fundo": "fundos/07.jpg",
+   "rects": [
+    [
+     60,
+     16,
+     522,
+     246
+    ],
+    [
+     233,
+     297,
+     521,
+     247
+    ],
+    [
+     77,
+     579,
+     523,
+     248
+    ],
+    [
+     221,
+     859,
+     522,
+     246
+    ]
+   ]
   },
   {
    "nome": "08 Danone, Só Pesca, Seara, Perdigão",
@@ -519,7 +702,34 @@
     "Seara",
     "Perdigão"
    ],
-   "previa": "previas/08.jpg"
+   "previa": "previas/08.jpg",
+   "fundo": "fundos/08.jpg",
+   "rects": [
+    [
+     225,
+     0,
+     569,
+     264
+    ],
+    [
+     56,
+     301,
+     463,
+     247
+    ],
+    [
+     232,
+     580,
+     522,
+     247
+    ],
+    [
+     72,
+     859,
+     522,
+     246
+    ]
+   ]
   },
   {
    "nome": "09 Nestlé, Porto Alegre, Frutap, Sorocaba Refrescos",
@@ -529,7 +739,34 @@
     "Frutap",
     "Sorocaba Refrescos"
    ],
-   "previa": "previas/09.jpg"
+   "previa": "previas/09.jpg",
+   "fundo": "fundos/09.jpg",
+   "rects": [
+    [
+     158,
+     22,
+     453,
+     232
+    ],
+    [
+     228,
+     294,
+     527,
+     253
+    ],
+    [
+     24,
+     577,
+     526,
+     253
+    ],
+    [
+     229,
+     855,
+     526,
+     252
+    ]
+   ]
   },
   {
    "nome": "10 Mili, Colgate, Damapel, Suzano",
@@ -539,7 +776,34 @@
     "Damapel",
     "Suzano"
    ],
-   "previa": "previas/10.jpg"
+   "previa": "previas/10.jpg",
+   "fundo": "fundos/10.jpg",
+   "rects": [
+    [
+     328,
+     112,
+     460,
+     160
+    ],
+    [
+     43,
+     308,
+     492,
+     228
+    ],
+    [
+     272,
+     587,
+     492,
+     228
+    ],
+    [
+     48,
+     879,
+     525,
+     228
+    ]
+   ]
   },
   {
    "nome": "11 Dia Internacional da Cerveja",
@@ -550,7 +814,40 @@
     "Cerveja 4",
     "Cerveja 5"
    ],
-   "previa": "previas/11.jpg"
+   "previa": "previas/11.jpg",
+   "fundo": "fundos/11.jpg",
+   "rects": [
+    [
+     27,
+     299,
+     738,
+     148
+    ],
+    [
+     27,
+     458,
+     738,
+     149
+    ],
+    [
+     27,
+     621,
+     738,
+     149
+    ],
+    [
+     27,
+     783,
+     738,
+     149
+    ],
+    [
+     27,
+     944,
+     738,
+     149
+    ]
+   ]
   }
  ]
 }
