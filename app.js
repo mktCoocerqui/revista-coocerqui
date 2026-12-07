@@ -246,15 +246,23 @@ $('#btAddCapa').onclick=()=>{ state.paginas.push({id:uid(),tipo:'capa',capa:null
 $('#btAddModelo').onclick=()=>{
   if(!modelos.paginas.length) return aviso('Nenhuma página pronta na biblioteca ainda');
   const g=$('#galeria'); g.dataset.modo='pagina'; g.querySelector('h3').textContent='Escolha uma página pronta'; g.querySelector('.grade-modelos').innerHTML = `<div role="button" tabindex="0" class="cartao-modelo cartao-subir"><div class="sem-previa subir-previa">⬆<br>Subir páginas novas</div><span>Enviar uma ou várias imagens</span></div>` +
-    minhasPaginas.map(m=>`<div role="button" tabindex="0" class="cartao-modelo cartao-minha" data-minha="${m.id}"><img src="${m.previa}"><span class="nome-pg">${esc(m.nome)}</span><small class="tag-env">(enviada)</small><i class="editar-nome" data-renomear="minha:${m.id}" title="Renomear">✏️</i><i class="ler-nomes" data-lernomes="${m.id}" title="Ler o nome dos fornecedores">🔎</i><i class="apagar-minha" data-apagar="${m.id}" title="Remover da galeria">✕</i></div>`).join('') +
-    modelos.paginas.map((m,i)=>`<div role="button" tabindex="0" class="cartao-modelo" data-m="${i}">
+    minhasPaginas.map(m=>`<div role="button" tabindex="0" class="cartao-modelo cartao-minha" data-minha="${m.id}" data-busca="${esc([...(m.fornecedores||[]),...m.faixas.map(f=>f.fornecedor)].join(' '))}"><img src="${m.previa}"><span class="nome-pg">${esc(m.nome)}</span><small class="tag-env">(enviada)</small><i class="editar-nome" data-renomear="minha:${m.id}" title="Renomear">✏️</i><i class="ler-nomes" data-lernomes="${m.id}" title="Ler o nome dos fornecedores">🔎</i><i class="apagar-minha" data-apagar="${m.id}" title="Remover da galeria">✕</i></div>`).join('') +
+    modelos.paginas.map((m,i)=>`<div role="button" tabindex="0" class="cartao-modelo" data-m="${i}" data-busca="${esc(m.faixas.join(' '))}">
     ${m.previa?`<img src="modelos/${m.previa}" loading="lazy">`:'<div class="sem-previa">sem prévia</div>'}<span class="nome-pg">${esc(nomeBib(m,i))}</span><i class="editar-nome" data-renomear="bib:${i}" title="Renomear">✏️</i></div>`).join('');
-  g.classList.add('on'); };
+  g.classList.add('on'); limparBusca(); };
+const semAcento=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function filtrarGaleria(){
+  const g=$('#galeria'); const q=semAcento(g.querySelector('.busca-galeria').value).trim(); let n=0;
+  g.querySelectorAll('.cartao-modelo').forEach(c=>{ if(c.matches('.cartao-subir,[data-fx="-1"]')) return;
+    const ok=!q || q.split(/\s+/).every(p=>semAcento(c.textContent+' '+(c.dataset.busca||'')).includes(p)); c.style.display=ok?'':'none'; if(ok) n++; });
+  g.querySelector('.sem-resultado').style.display = q && !n ? '' : 'none';
+}
+function limparBusca(){ const b=$('#galeria .busca-galeria'); b.value=''; filtrarGaleria(); setTimeout(()=>b.focus(),50); }
 function abrirGaleriaFaixas(){
   const g=$('#galeria'); g.dataset.modo='faixa'; g.querySelector('h3').textContent='Escolha uma faixa';
   g.querySelector('.grade-modelos').innerHTML = `<div role="button" tabindex="0" class="cartao-modelo cartao-faixa" data-fx="-1"><div class="sem-previa faixa-previa">+ Faixa em branco</div><span>Faixa em branco</span></div>` +
     modelos.faixas.map((m,i)=>`<div role="button" tabindex="0" class="cartao-modelo cartao-faixa" data-fx="${i}">${m.faixaImg?`<img src="modelos/${m.faixaImg}" loading="lazy">`:'<div class="sem-previa faixa-previa">sem prévia</div>'}<span>${esc(m.fornecedor)} (${m.qtd||0})</span></div>`).join('');
-  g.classList.add('on'); }
+  g.classList.add('on'); limparBusca(); }
 function paraCheia(f){
   if(f.cheia) return;
   const alt=f.alturaFaixa||280; const top = f.tira ? f.tira[0] : Math.max(0,(f.rect?.[1]||0)-20);
@@ -775,6 +783,9 @@ $('#janelaIA').addEventListener('click', async e=>{
 });
 function atualizaBtIA(){ const m=modoIA(); $('#btIA').textContent = m==='gratis'?'🤖 IA grátis' : m==='anthropic'&&chaveIA()?'🤖 IA ✓':'🤖 IA'; }
 atualizaBtIA();
+
+$('#galeria .busca-galeria').addEventListener('input', filtrarGaleria);
+$('#galeria .busca-galeria').addEventListener('keydown', e=>{ e.stopPropagation(); if(e.key==='Escape'){ if(e.target.value) limparBusca(); else $('#galeria').classList.remove('on'); } });
 
 registrar();
 render();
