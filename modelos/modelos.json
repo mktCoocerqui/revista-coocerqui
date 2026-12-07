@@ -449,7 +449,8 @@
     "Venturelli",
     "Rosaves",
     "SulBeef"
-   ]
+   ],
+   "previa": "previas/01.jpg"
   },
   {
    "nome": "02 Limpeza & Qualidade",
@@ -458,7 +459,8 @@
     "Limpeza 2",
     "Limpeza 3",
     "Limpeza 4"
-   ]
+   ],
+   "previa": "previas/02.jpg"
   },
   {
    "nome": "03 Fugini, Heinz, Parati, Marpa",
@@ -467,7 +469,8 @@
     "Heinz",
     "Parati",
     "Marpa"
-   ]
+   ],
+   "previa": "previas/03.jpg"
   },
   {
    "nome": "04 Piracanjuba, 3 Corações, Doces Léo, Basilar",
@@ -476,7 +479,8 @@
     "3 Corações",
     "Doces Léo",
     "Basilar"
-   ]
+   ],
+   "previa": "previas/04.jpg"
   },
   {
    "nome": "05 Leão, Yoki, Castelo",
@@ -484,7 +488,8 @@
     "Leão",
     "Yoki",
     "Castelo"
-   ]
+   ],
+   "previa": "previas/05.jpg"
   },
   {
    "nome": "06 Kinino, Diza, Melaré, Sadia",
@@ -493,7 +498,8 @@
     "Diza",
     "Melaré",
     "Sadia"
-   ]
+   ],
+   "previa": "previas/06.jpg"
   },
   {
    "nome": "07 Chef Chips, Mars, Fini, Elma Chips",
@@ -502,7 +508,8 @@
     "Mars",
     "Fini",
     "Elma Chips"
-   ]
+   ],
+   "previa": "previas/07.jpg"
   },
   {
    "nome": "08 Danone, Só Pesca, Seara, Perdigão",
@@ -511,7 +518,8 @@
     "Só Pesca",
     "Seara",
     "Perdigão"
-   ]
+   ],
+   "previa": "previas/08.jpg"
   },
   {
    "nome": "09 Nestlé, Porto Alegre, Frutap, Sorocaba Refrescos",
@@ -520,7 +528,8 @@
     "Porto Alegre",
     "Frutap",
     "Sorocaba Refrescos"
-   ]
+   ],
+   "previa": "previas/09.jpg"
   },
   {
    "nome": "10 Mili, Colgate, Damapel, Suzano",
@@ -529,7 +538,8 @@
     "Colgate",
     "Damapel",
     "Suzano"
-   ]
+   ],
+   "previa": "previas/10.jpg"
   },
   {
    "nome": "11 Dia Internacional da Cerveja",
@@ -539,7 +549,8 @@
     "Cerveja 3",
     "Cerveja 4",
     "Cerveja 5"
-   ]
+   ],
+   "previa": "previas/11.jpg"
   }
  ]
 }

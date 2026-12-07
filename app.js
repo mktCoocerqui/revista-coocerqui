@@ -210,9 +210,16 @@ function renderPaginasSo(){ const painelHTML=null; const ativo=document.activeEl
 $('#btAddCapa').onclick=()=>{ state.paginas.push({id:uid(),tipo:'capa',capa:null,faixas:[]}); sel={p:state.paginas.length-1,f:null,x:null}; mudou(); };
 $('#btAddModelo').onclick=()=>{
   if(!modelos.paginas.length) return aviso('Nenhuma página pronta na biblioteca ainda');
-  const lista=modelos.paginas.map((m,i)=>`${i+1}. ${m.nome}`).join('\n');
-  const r=prompt('Qual página pronta?\n\n'+lista+'\n\nDigite o número:'); const m=modelos.paginas[(+r)-1]; if(!m) return;
-  state.paginas.push({id:uid(),tipo:'produtos',faixas:m.faixas.map(faixaDoModelo)}); sel={p:state.paginas.length-1,f:0,x:null}; mudou(); };
+  const g=$('#galeria'); g.querySelector('.grade-modelos').innerHTML = modelos.paginas.map((m,i)=>`<button class="cartao-modelo" data-m="${i}">
+    ${m.previa?`<img src="modelos/${m.previa}" loading="lazy">`:'<div class="sem-previa">sem prévia</div>'}<span>${esc(m.nome)}</span></button>`).join('');
+  g.classList.add('on'); };
+$('#galeria').addEventListener('click', e=>{
+  const g=$('#galeria'); const c=e.target.closest('.cartao-modelo');
+  if(c){ const m=modelos.paginas[+c.dataset.m];
+    state.paginas.push({id:uid(),tipo:'produtos',faixas:m.faixas.map(faixaDoModelo)}); sel={p:state.paginas.length-1,f:0,x:null};
+    g.classList.remove('on'); mudou(); setTimeout(()=>document.querySelectorAll('.pagina')[sel.p]?.scrollIntoView({behavior:'smooth'}),50); return; }
+  if(e.target===g || e.target.closest('.fechar')) g.classList.remove('on');
+});
 $('#btAddPag').onclick=()=>{ state.paginas.push({id:uid(),tipo:'produtos',faixas:[novaFaixa()]}); sel={p:state.paginas.length-1,f:0,x:null}; mudou(); };
 $('#btBdic').onclick=escolherBdic;
 
