@@ -357,46 +357,85 @@ function abrirRenomear(chave, cartao){
   const p = tipo==='minha' ? minhasPaginas.find(x=>x.id===id) : modelos.paginas[+id];
   const nomeAtual = tipo==='minha' ? p.nome : nomeBib(p,+id);
   const img = tipo==='minha' ? p.previa : 'modelos/'+(p.fundo||p.previa);
-  const faixas = tipo==='minha' ? p.faixas : [];
-  m.querySelector('.r-pagina').src=img;
-  const conhecidos=[...new Set([...modelos.faixas.map(f=>f.fornecedor).filter(n=>!/ \d+$/.test(n)), ...minhasPaginas.flatMap(p=>p.faixas.flatMap(f=>f.fornecedores||[]))])].sort((x,y)=>x.localeCompare(y,'pt'));
-  const tagsDe=f=> f.fornecedores || (/^Faixa \d+$/.test(f.fornecedor)?[]:f.fornecedor.split(' / ').filter(Boolean));
-  m.querySelector('.r-campos').innerHTML = `<label class="r-rot">Nome da página<input class="r-nome" value="${esc(nomeAtual)}"></label>
-    <datalist id="listaFornecedores">${conhecidos.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
-    ${faixas.length?`<div class="r-sub">Fornecedores de cada faixa</div>`+faixas.map((f,i)=>`<div class="r-faixa" data-i="${i}"><img src="${f.faixaImg}">
-      <div class="tags">${tagsDe(f).map(t=>`<span class="tag">${esc(t)}<b title="Tirar">✕</b></span>`).join('')}<input list="listaFornecedores" placeholder="+ adicionar"></div></div>`).join('')
-      +`<label class="check r-auto"><input type="checkbox" class="r-junta" checked> Nome da página = nomes dos fornecedores</label>`
-      : tipo==='minha' ? `<div class="r-sub">Fornecedores da página</div><p class="r-dica">Esta página não tem cards brancos, então as faixas não foram separadas. Coloque aqui os fornecedores dela.</p>
-        <div class="r-faixa r-pagtoda" data-i="-1"><div class="tags">${(p.fornecedores||[]).map(t=>`<span class="tag">${esc(t)}<b title="Tirar">✕</b></span>`).join('')}<input list="listaFornecedores" placeholder="+ adicionar"></div></div>
-        <label class="check r-auto"><input type="checkbox" class="r-junta" checked> Nome da página = nomes dos fornecedores</label>` : ''}`;
-  const nomeIn=m.querySelector('.r-nome'), junta=m.querySelector('.r-junta');
+  const prev=m.querySelector('.r-prev'); m.querySelector('.r-pagina').src=img;
+  const conhecidos=[...new Set([...modelos.faixas.map(f=>f.fornecedor).filter(n=>!/ \d+$/.test(n)), ...minhasPaginas.flatMap(p=>[...(p.fornecedores||[]), ...p.faixas.flatMap(f=>f.fornecedores||[])])])].sort((x,y)=>x.localeCompare(y,'pt'));
+  const tagsDe=f=> f.fornecedores || (/^Faixa \d+$/.test(f.fornecedor||'')?[]:(f.fornecedor||'').split(' / ').filter(Boolean));
+  // cópia de trabalho das faixas (só vale ao salvar)
+  let trab = tipo==='minha' ? p.faixas.map(f=>({...f, fornecedores:tagsDe(f)})) : [];
+  let fundoImg=null; const pegarFundo=async()=> fundoImg || (fundoImg=await carregarImg(p.fundo));
+  const recortar=async(top,h)=>{ const im=await pegarFundo(); const c=document.createElement('canvas'); c.width=794; c.height=h; c.getContext('2d').drawImage(im,0,top*im.naturalHeight/1123,im.naturalWidth,h*im.naturalHeight/1123,0,0,794,h); return c.toDataURL('image/jpeg',0.9); };
+  const relDe=(r,top,h)=>[+(r[0]/7.94).toFixed(2), +((r[1]-top)/h*100).toFixed(2), +(r[2]/7.94).toFixed(2), +(r[3]/h*100).toFixed(2)];
+  async function pedaco(top,h,base,tags){
+    const r = base?.rect && base.rect[1]+base.rect[3]/2>=top && base.rect[1]+base.rect[3]/2<top+h ? base.rect : [40, Math.round(top+h*0.08), 714, Math.round(h*0.84)];
+    return {...(base||{}), fornecedores:tags, tira:[top,h], alturaFaixa:h, faixaImg:await recortar(top,h), rect:r, cardRel:relDe(r,top,h),
+      qtd: base?.rect===r ? (base.qtd||4) : 3, corBalao:base?.corBalao||'verde', tipo:base?.tipo||'cooperado'};
+  }
+  const nomeIn=()=>m.querySelector('.r-nome'), junta=()=>m.querySelector('.r-junta');
   const tagsDaLinha=l=>[...l.querySelectorAll('.tag')].map(t=>t.firstChild.textContent);
-  const atualizaNome=()=>{ if(junta?.checked){ const ns=[...new Set([...m.querySelectorAll('.r-faixa')].flatMap(tagsDaLinha))]; if(ns.length) nomeIn.value=ns.join(', '); } };
-  const addTag=(inp)=>{ const v=inp.value.replace(/,$/,'').trim(); if(!v) return; const box=inp.parentElement;
+  const sincroniza=()=>{ m.querySelectorAll('.tags input').forEach(addTag,true); m.querySelectorAll('.r-faixa').forEach(l=>{ const i=+l.dataset.i; if(i>=0 && trab[i]) trab[i].fornecedores=tagsDaLinha(l); else if(i===-1) p._tagsPag=tagsDaLinha(l); }); };
+  const atualizaNome=()=>{ if(junta()?.checked){ const ns=[...new Set([...m.querySelectorAll('.r-faixa')].flatMap(tagsDaLinha))]; if(ns.length) nomeIn().value=ns.join(', '); } };
+  function addTag(inp, silencioso){ const v=inp.value.replace(/,$/,'').trim(); if(!v) return; const box=inp.parentElement;
     if(!tagsDaLinha(box).some(t=>t.toLowerCase()===v.toLowerCase())){ const t=document.createElement('span'); t.className='tag'; t.innerHTML=`${esc(v)}<b title="Tirar">✕</b>`; box.insertBefore(t,inp); }
-    inp.value=''; atualizaNome(); };
-  m.querySelectorAll('.tags input').forEach(inp=>{
-    inp.addEventListener('keydown',ev=>{ ev.stopPropagation();
-      if(ev.key==='Enter'||ev.key===','){ ev.preventDefault(); addTag(inp); }
-      else if(ev.key==='Backspace' && !inp.value){ const ts=inp.parentElement.querySelectorAll('.tag'); ts[ts.length-1]?.remove(); atualizaNome(); }
-      else if(ev.key==='Escape') m.classList.remove('on'); });
-    inp.addEventListener('change',()=>{ if(conhecidos.includes(inp.value.trim())) addTag(inp); });
-    inp.addEventListener('blur',()=>addTag(inp)); });
-  m.querySelector('.r-campos').addEventListener('click',ev=>{ const x=ev.target.closest('.tag b'); if(x){ x.parentElement.remove(); atualizaNome(); } });
-  nomeIn.addEventListener('input',()=>{ if(junta) junta.checked=false; });
-  m.classList.add('on'); setTimeout(()=>(m.querySelector('.tags input')||nomeIn).focus(),50);
+    inp.value=''; if(silencioso!==true) atualizaNome(); }
+  const linhaTags=(tags,i)=>`<div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}<b title="Tirar">✕</b></span>`).join('')}<input list="listaFornecedores" placeholder="+ adicionar"></div>`;
+
+  function desenhar(nomeVal, juntaVal){
+    prev.querySelectorAll('.r-linha-div').forEach(x=>x.remove());
+    trab.slice(1).forEach(f=>{ const d=document.createElement('div'); d.className='r-linha-div'; d.style.top=(f.tira[0]/1123*100)+'%'; prev.appendChild(d); });
+    const temFaixas=trab.length>0;
+    m.querySelector('.r-campos').innerHTML = `<label class="r-rot">Nome da página<input class="r-nome" value="${esc(nomeVal)}"></label>
+      <datalist id="listaFornecedores">${conhecidos.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+      ${tipo!=='minha'?'':`<div class="r-sub r-sub-linha"><span>${temFaixas?'Fornecedores de cada faixa':'Fornecedores da página'}</span><button class="mini r-separar">✂ Separar faixa</button></div>
+        <p class="r-dica r-dica-corte">Clique na página grande, na altura onde a nova faixa começa. (Esc cancela)</p>
+        ${temFaixas ? trab.map((f,i)=>`<div class="r-faixa" data-i="${i}"><div class="r-img-faixa"><img src="${f.faixaImg}">${i>0?`<button class="r-juntar" data-juntar="${i}" title="Juntar com a faixa de cima">🗑 juntar</button>`:''}</div>${linhaTags(f.fornecedores||[],i)}</div>`).join('')
+          : `<p class="r-dica">Esta página não tem cards brancos, então as faixas não foram separadas. Use ✂ Separar faixa, ou coloque aqui os fornecedores da página toda.</p>
+             <div class="r-faixa r-pagtoda" data-i="-1">${linhaTags(p._tagsPag||p.fornecedores||[],-1)}</div>`}
+        <label class="check r-auto"><input type="checkbox" class="r-junta" ${juntaVal?'checked':''}> Nome da página = nomes dos fornecedores</label>`}`;
+    m.querySelectorAll('.tags input').forEach(inp=>{
+      inp.addEventListener('keydown',ev=>{ ev.stopPropagation();
+        if(ev.key==='Enter'||ev.key===','){ ev.preventDefault(); addTag(inp); }
+        else if(ev.key==='Backspace' && !inp.value){ const ts=inp.parentElement.querySelectorAll('.tag'); ts[ts.length-1]?.remove(); atualizaNome(); }
+        else if(ev.key==='Escape') m.classList.remove('on'); });
+      inp.addEventListener('change',()=>{ if(conhecidos.includes(inp.value.trim())) addTag(inp); });
+      inp.addEventListener('blur',()=>addTag(inp)); });
+    nomeIn().addEventListener('input',()=>{ if(junta()) junta().checked=false; });
+  }
+  desenhar(nomeAtual, true);
+  m.classList.remove('cortando'); m.classList.add('on'); setTimeout(()=>(m.querySelector('.tags input')||nomeIn()).focus(),50);
+
+  // linha-guia e corte na página grande
+  prev.onmousemove=ev=>{ if(!m.classList.contains('cortando')) return; const g=prev.querySelector('.r-guia'); const r=m.querySelector('.r-pagina').getBoundingClientRect(); g.style.top=(ev.clientY-r.top)+'px'; };
+  prev.onclick=async ev=>{
+    if(!m.classList.contains('cortando')) return; m.classList.remove('cortando');
+    const r=m.querySelector('.r-pagina').getBoundingClientRect(); const y=Math.round((ev.clientY-r.top)/r.height*1123);
+    sincroniza(); const nv=nomeIn().value, jv=junta()?.checked;
+    if(!trab.length){ trab=[await pedaco(0,y,null,p._tagsPag||p.fornecedores||[]), await pedaco(y,1123-y,null,[])]; }
+    else { const i=trab.findIndex(f=>y>f.tira[0]+20 && y<f.tira[0]+f.tira[1]-20); if(i<0) return aviso('Clique mais para dentro de uma faixa');
+      const f=trab[i], top=f.tira[0], bot=top+f.tira[1];
+      trab.splice(i,1, await pedaco(top,y-top,f,f.fornecedores||[]), await pedaco(y,bot-y,f,[])); }
+    desenhar(nv,jv); aviso('Faixa separada: coloque os fornecedores da nova faixa');
+  };
   m.onclick=async ev=>{
     if(ev.target===m || ev.target.closest('.r-cancelar')){ m.classList.remove('on'); return; }
+    const tg=ev.target.closest('.tag b'); if(tg){ tg.parentElement.remove(); atualizaNome(); return; }
+    if(ev.target.closest('.r-separar')){ m.classList.add('cortando'); return; }
+    const jn=ev.target.closest('[data-juntar]');
+    if(jn){ sincroniza(); const nv=nomeIn().value, jv=junta()?.checked; const i=+jn.dataset.juntar, a=trab[i-1], b=trab[i];
+      const top=a.tira[0], h=b.tira[0]+b.tira[1]-top; const base=a.rect?a:b;
+      trab.splice(i-1,2, await pedaco(top,h,base,[...new Set([...(a.fornecedores||[]),...(b.fornecedores||[])])]));
+      desenhar(nv,jv); atualizaNome(); return; }
     if(!ev.target.closest('.r-salvar')) return;
-    const nome=nomeIn.value.trim()||nomeAtual;
-    if(tipo==='minha'){ m.querySelectorAll('.tags input').forEach(addTag); m.querySelectorAll('.r-faixa').forEach(l=>{ const ts=tagsDaLinha(l); if(l.dataset.i==='-1'){ p.fornecedores=ts; return; } const f=p.faixas[+l.dataset.i];
-        f.fornecedores=ts; f.fornecedor = ts.length? ts.join(' / ') : `Faixa ${+l.dataset.i+1}`; f.reconhecido = ts.length?'manual':null; });
-      p.nome=nome; await DB.salvar(p); }
+    const nome=nomeIn().value.trim()||nomeAtual;
+    if(tipo==='minha'){ sincroniza();
+      p.faixas=trab.map((f,i)=>({...f, fornecedor: f.fornecedores?.length? f.fornecedores.join(' / ') : `Faixa ${i+1}`, reconhecido: f.fornecedores?.length?'manual':null}));
+      if(!trab.length) p.fornecedores=p._tagsPag||p.fornecedores||[];
+      delete p._tagsPag; p.nome=nome; await DB.salvar(p); }
     else { nomesBib[p.hash||id]=nome; try{ localStorage.setItem('revistaNomesBib',JSON.stringify(nomesBib)); }catch(e){} }
     const span=cartao?.querySelector('.nome-pg'); if(span) span.textContent=nome;
     m.classList.remove('on'); aviso('Nomes salvos');
   };
-  m.onkeydown=ev=>{ if(ev.key==='Escape') m.classList.remove('on'); if(ev.key==='Enter' && ev.target===nomeIn) m.querySelector('.r-salvar').click(); };
+  m.onkeydown=ev=>{ if(ev.key==='Escape'){ if(m.classList.contains('cortando')) m.classList.remove('cortando'); else m.classList.remove('on'); }
+    if(ev.key==='Enter' && ev.target===nomeIn()) m.querySelector('.r-salvar').click(); };
 }
 function perguntar(texto, opcoes){
   return new Promise(ok=>{ const m=$('#pergunta'); m.querySelector('.p-texto').textContent=texto;

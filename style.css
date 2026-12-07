@@ -168,3 +168,15 @@ input,select,textarea{width:100%;margin-top:3px;padding:6px 8px;border:1px solid
 .tags input{border:0;flex:1;min-width:120px;margin:0;padding:6px;font-size:14px;outline:none}
 .r-pagtoda{display:block}
 .r-dica{font-size:11px;color:#6b7a6e;margin:0 0 8px}
+
+.r-prev{position:relative;align-self:start}
+.r-prev .r-pagina{display:block}
+.r-linha-div{position:absolute;left:0;right:0;border-top:3px dashed #ffd400;box-shadow:0 0 0 1px #0005;pointer-events:none}
+.r-guia{display:none;position:absolute;left:0;right:0;border-top:3px solid #e3121a;pointer-events:none}
+#renomear.cortando .r-guia{display:block}
+#renomear.cortando .r-prev{cursor:crosshair}
+.r-dica-corte{display:none;background:#fff8cc;padding:6px 8px;border-radius:6px;font-weight:600}
+#renomear.cortando .r-dica-corte{display:block}
+.r-sub-linha{display:flex;justify-content:space-between;align-items:center}
+.r-img-faixa{position:relative}
+.r-juntar{position:absolute;top:4px;right:4px;border:0;border-radius:6px;background:#fff;font:600 10px Poppins;padding:3px 6px;cursor:pointer;box-shadow:0 1px 4px #0003}
